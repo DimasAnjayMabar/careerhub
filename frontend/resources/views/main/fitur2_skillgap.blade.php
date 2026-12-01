@@ -22,13 +22,13 @@
             $jumlah   = $grafik->pluck('jumlah')->values();
         @endphp
 
-        <div class="w-full bg-white border border-gray-200 rounded-xl p-4 mb-12">
+        <div class="w-full bg-white border border-gray-200/60 shadow-xs rounded-xl p-4 mb-8">
             <h3 class="text-[#0F294A] text-lg font-semibold">Skill Gap Terbesar</h3>
 
             <!-- catatan -->
             @if ($catatan)
                 <p class="mt-2 mb-6 text-sm text-gray-500">
-                    {{ $catatan }}
+                    Skill yang umum dibutuhkan di bidang kerja alumni, tetapi tidak disebut oleh sebagian alumni di bidang tersebut
                 </p>
             @endif
 
@@ -96,11 +96,11 @@
 
         <!--  -->
         <!-- Tabel -->
-        <div class="w-full bg-white border border-gray-200 rounded-xl p-4 mb-8">
+        <div class="w-full bg-white border border-gray-200/60 rounded-xl p-4 mb-10 shadow-xs">
             <h3 class=" text-[#0F294A] text-lg font-medium">Skill Gap Terbesar</h3>
             <p class="mt-2 mb-6 text-sm text-gray-500">Tabel daftar skill gap yang ada</p>
 
-            <div class="mb-2 overflow-x-auto rounded-lg border border-gray-200">
+            <div class="mb-2 mr-2 ml-2 overflow-x-auto rounded-lg border border-gray-200">
                 <table class="min-w-full text-sm">
                     <thead class="bg-[#1E3A8A] text-left text-white text-md">
                         <tr>

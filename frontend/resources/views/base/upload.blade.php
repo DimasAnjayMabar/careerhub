@@ -175,7 +175,7 @@
                 <!-- Button untuk menampilkan data singkat -->
                 @if ($showAll)
                     <a href="{{ route('base.upload.index') }}"
-                        class="text-sm font-medium text-[#2B72D6] hover:underline">Tampilkan Ringkas</a>
+                        class="text-sm font-medium text-[#2B72D6] hover:underline">Tutup</a>
                 @endif
             </div>
 

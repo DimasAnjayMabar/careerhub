@@ -51,7 +51,7 @@
         @endphp
 
         <!-- Dropdown Filter Global -->
-        <div class="border border-gray-200 rounded-lg p-6 mb-14">
+        <div class="bg-white rounded-lg p-6 mb-14 border border-gray-200">
             <div class="flex gap-2.5 mb-8">
                 <svg class="w-8 h-8 shrink-0" fill="none" stroke="#0F294A" stroke-width="1" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
@@ -130,8 +130,8 @@
         </div>
 
         <!-- KPI Summary -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 mb-10 justify-items-center 
-                rounded-lg border border-gray-200 px-2 py-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 mb-8 justify-items-center 
+                rounded-lg bg-white px-2 py-6 border border-gray-200/60 shadow-xs">
 
             <!-- Total Responden -->
             <div>
@@ -192,9 +192,9 @@
 
 
         <!-- Grafik Distribusi Bidang Pekerjaan dan waktu tunggu -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
             <!-- Distribusi Bidang Pekerjaan -->
-            <div class="border border-gray-200 min-w-0 p-4 rounded-xl">
+            <div class="bg-white min-w-0 p-4 rounded-xl border border-gray-200/60 shadow-xs">
                 <h3 class="text-[#0F294A] text-lg font-semibold mb-6">
                     Distribusi Bidang Pekerjaan</h3>
 
@@ -204,7 +204,7 @@
             </div>
 
             <!-- Distribusi Waktu Tunggu -->
-            <div class="border border-gray-200 min-w-0 p-4 rounded-xl">
+            <div class="bg-white min-w-0 p-4 rounded-xl border border-gray-200/60 shadow-xs">
                 <h3 class="text-[#0F294A] text-lg font-semibold mb-6">
                     Distribusi Waktu Tunggu Kerja
                 </h3>
@@ -218,7 +218,7 @@
 
         <!-- Kesesuaian Kerja dengan Prodi -->
         <!-- chart kesesuaian pekejaan dengan prodi -->
-        <div class="w-full bg-white border border-gray-200 rounded-xl p-4 mb-10">
+        <div class="w-full bg-white rounded-xl p-4 mb-8 border border-gray-200/60 shadow-xs">
             <h3 class="text-[#0F294A] text-lg font-semibold mb-6">
                 Distribusi Kesesuaian Kerja Dengan Program Studi</h3>
 
@@ -227,15 +227,14 @@
             </div>
         </div>
 
-        <hr class="border-gray-200 mb-12">
-
+    
         <!-- Tabel Kesesuaian Pekerjaan dengan Prodi -->
-        <div class="w-full bg-white border border-gray-200 rounded-xl p-4 mb-8">
+        <div class="w-full bg-white rounded-xl p-4 mb-10 border border-gray-200/60 shadow-xs">
             <h3 class=" text-[#0F294A] text-lg font-medium">Kesesuaian Pekerjaan Dengan Prodi</h3>
             <p class="mt-2 mb-6 text-sm text-gray-400">Tabel daftar kesesuaian pekerjaan dengan prodi</p>
 
             <!-- Tabel -->
-            <div class="mb-2 overflow-x-auto rounded-lg border border-gray-200">
+            <div class="mb-2 overflow-x-auto rounded-lg border border-gray-200 ml-2 mr-2">
                 <table class="min-w-full text-sm">
                     <thead class="bg-[#1E3A8A] text-left text-white">
                         <tr>

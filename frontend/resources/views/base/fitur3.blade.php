@@ -12,7 +12,7 @@
         <span class="text-sm text-gray-500">Gunakan Filter Dibawah Ini Untuk Mengeksplorasi Data</span>   
     </div> -->
 
-    <div class="px-2">
+    <div class="">
         @yield('dashboard-content')
     </div>
 @endsection

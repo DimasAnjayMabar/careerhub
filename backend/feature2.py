@@ -97,15 +97,19 @@ def gap_view_dibutuhkan_vs_kurang(
                 absen[s["nama_skill"]] += 1
 
     all_skills = set(dibutuhkan) | set(absen)
+
     rows = [
         {
             "skill": s,
             "dibutuhkan": dibutuhkan.get(s, 0),
-            "dirasa_kurang": absen.get(s, 0),   # nama key dipertahankan demi kompatibilitas
+            "dirasa_kurang": absen.get(s, 0),
         }
         for s in all_skills
+        if absen.get(s, 0) > 0
     ]
+
     rows.sort(key=lambda x: x["dirasa_kurang"], reverse=True)
+
     return rows[:top_n]
 
 

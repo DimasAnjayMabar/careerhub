@@ -48,10 +48,10 @@
 
     <!-- Dropdown Form -->
     @isset($semua)
-        <div class="mt-6">
+        <div class="bg-white rounded-xl border border-gray-200 mt-8">
             <form method="GET">
-                <div class="mb-4">
-                    <label for="dropdown" class="block text-sm font-medium text-gray-600 mb-2">
+                <div class="p-6">
+                    <label for="dropdown" class="block text-sm font-medium text-gray-600 mb-4">
                         Pilih Bidang Pekerjaan
                     </label>
 
@@ -78,7 +78,7 @@
     @endisset
 
     <!-- isi content -->
-    <div class="mt-8 px-2">
+    <div class="mt-10">
         @yield('hardskill-content')
         @yield('softskill-content')
         @yield('sertifikasi-content')

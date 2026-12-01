@@ -19,7 +19,7 @@
         @endphp
 
         <!-- Analisis Chart -->
-        <div class="w-full bg-white border border-gray-200 rounded-xl p-4 mb-12">
+        <div class="w-full bg-white border border-gray-200/60 rounded-xl p-4 mb-8 shadow-xs">
             <h3 class="text-[#0F294A] text-lg font-semibold">Tren Skill Tidak Disebut per Angkatan</h3>
 
             <!-- Catatan -->
@@ -97,15 +97,14 @@
         </script>
 
        <!-- tabel -->
-        <div class="w-full bg-white border border-gray-200 rounded-xl p-4 mb-8">
+        <div class="w-full bg-white border border-gray-200/60 rounded-xl p-4 mb-10 shadow-xs">
             <h3 class=" text-[#0F294A] text-lg font-medium">Tren Skill Tidak Disebut per Angkatan</h3>
             <p class="mt-2 mb-6 text-sm text-gray-500">Tabel daftar tren skill antar angkatan</p>
 
             <!-- Tabel -->
-            <div class="mt-6 overflow-x-auto rounded-lg border border-gray-200">
+            <div class="ml-2 mr-2 mb-2 overflow-x-auto rounded-lg border border-gray-200">
 
                 <table class="min-w-full text-sm">
-
                     <thead class="bg-[#1E3A8A] text-white">
                         <tr>
                             <th class="px-4 py-3 text-center">No</th>

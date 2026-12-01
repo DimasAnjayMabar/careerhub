@@ -39,7 +39,7 @@
 
     </nav>
 
-    <div class="mt-6 px-2">
+    <div class="mt-10">
         @yield('karir-explore-content')
         @yield('navigasi-karir-content')
     </div>

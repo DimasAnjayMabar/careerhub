@@ -130,45 +130,105 @@ class ControllerFitur2 extends Controller
         ];
     }
 
-   // Mengolah rata-rata waktu tunggu per angkatan
+   /// Mengolah data hubungan skill gap dengan waktu tunggu
+    // Mengolah rata-rata waktu tunggu berdasarkan skill gap dan angkatan
     private function olahWaktuTunggu(array $payload): array
     {
-    $rows = $payload['waktu_tunggu_vs_gap'] ?? [];
+        $rows = $payload['waktu_tunggu_vs_gap'] ?? [];
 
-    $kelompok = [];
+        $kelompok = [];
 
-    foreach ($rows as $r) {
-        if (!isset($r['angkatan'], $r['waktu_bulan'])) {
-            continue;
+        foreach ($rows as $r) {
+            if (
+                !isset($r['angkatan'], $r['waktu_bulan'], $r['jumlah_gap']) ||
+                !is_numeric($r['angkatan']) ||
+                !is_numeric($r['waktu_bulan']) ||
+                !is_numeric($r['jumlah_gap'])
+            ) {
+                continue;
+            }
+
+            $angkatan = (int) $r['angkatan'];
+            $gap = (int) $r['jumlah_gap'];
+            $waktu = (float) $r['waktu_bulan'];
+
+            $kelompok[$angkatan][$gap]['total'] =
+                ($kelompok[$angkatan][$gap]['total'] ?? 0) + $waktu;
+
+            $kelompok[$angkatan][$gap]['jumlah'] =
+                ($kelompok[$angkatan][$gap]['jumlah'] ?? 0) + 1;
         }
 
-        $angkatan = (int) $r['angkatan'];
-        $waktu = (float) $r['waktu_bulan'];
+        ksort($kelompok, SORT_NUMERIC);
 
-        $kelompok[$angkatan][] = $waktu;
+        // Mengumpulkan seluruh jumlah skill gap
+        $gapList = [];
+
+        foreach ($kelompok as $perGap) {
+            foreach (array_keys($perGap) as $gap) {
+                $gapList[$gap] = $gap;
+            }
+        }
+
+        $gapList = array_values($gapList);
+        sort($gapList, SORT_NUMERIC);
+
+        // Menyiapkan data grafik
+        $series = [];
+
+        foreach ($kelompok as $angkatan => $perGap) {
+            $nilai = [];
+            $jumlahResponden = [];
+
+            foreach ($gapList as $gap) {
+                if (isset($perGap[$gap])) {
+                    $stat = $perGap[$gap];
+
+                    $nilai[] = round(
+                        $stat['total'] / $stat['jumlah'],
+                        2
+                    );
+
+                    $jumlahResponden[] = $stat['jumlah'];
+                } else {
+                    $nilai[] = null;
+                    $jumlahResponden[] = 0;
+                }
+            }
+
+            $series[] = [
+                'label' => 'Angkatan ' . $angkatan,
+                'data' => $nilai,
+                'jumlahResponden' => $jumlahResponden,
+            ];
+        }
+
+        // Menyiapkan data tabel
+        $detail = [];
+
+        foreach ($kelompok as $angkatan => $perGap) {
+            ksort($perGap, SORT_NUMERIC);
+
+            foreach ($perGap as $gap => $stat) {
+                $detail[] = [
+                    'angkatan' => $angkatan,
+                    'jumlah_gap' => $gap,
+                    'jumlah_responden' => $stat['jumlah'],
+                    'rata_waktu' => round(
+                        $stat['total'] / $stat['jumlah'],
+                        2
+                    ),
+                ];
+            }
+        }
+
+        return [
+            'gapLabels' => array_map(
+                fn ($gap) => $gap . ' Skill Gap',
+                $gapList
+            ),
+            'series' => $series,
+            'detail' => $detail,
+        ];
     }
-
-    ksort($kelompok);
-
-    $angkatanLabels = [];
-    $rataWaktu = [];
-    $jumlahResponden = [];
-
-    foreach ($kelompok as $angkatan => $waktu) {
-        $angkatanLabels[] = (string) $angkatan;
-
-        $rataWaktu[] = round(
-            array_sum($waktu) / count($waktu),
-            2
-        );
-
-        $jumlahResponden[] = count($waktu);
-    }
-
-    return [
-        'angkatanLabels'  => $angkatanLabels,
-        'rataWaktu'       => $rataWaktu,
-        'jumlahResponden' => $jumlahResponden,
-    ];
-}
 }

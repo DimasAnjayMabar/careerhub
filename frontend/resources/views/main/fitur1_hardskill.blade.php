@@ -15,7 +15,7 @@
         @endphp
 
         <!-- grafik -->
-        <div class="w-full bg-white border border-gray-200 rounded-xl p-4 mb-12">
+        <div class="w-full bg-white border border-gray-200/60 rounded-xl p-4 mb-8 shadow-xs">
             <h3 class="text-[#0F294A] text-lg font-semibold">Hard Skills yang Dibutuhkan Dunia Kerja</h3>
             @if (count($data) > $batas)
                 <p class="mt-2 mb-6 text-sm text-gray-500">
@@ -92,11 +92,11 @@
 
         <!--  -->
         <!-- tampilan Tabel -->
-        <div class="w-full bg-white border border-gray-200 rounded-xl p-4 mb-8">
+        <div class="w-full bg-white border border-gray-200/60 rounded-xl p-4 mb-10 shadow-xs">
             <h3 class=" text-[#0F294A] text-lg font-medium">Hard Skills yang Dibutuhkan Dunia Kerja</h3>
             <p class="mt-2 mb-6 text-sm text-gray-500">Tabel daftar hard skills yang dibutuhkan dunia kerja</p>
 
-            <div class="mb-2 overflow-x-auto rounded-lg border border-gray-200">
+            <div class="mb-2 ml-2 mr-2 overflow-x-auto rounded-lg border border-gray-200">
                 <table class="min-w-full text-sm">
                     <thead class="bg-[#1E3A8A] text-left text-white text-md">
                         <tr>

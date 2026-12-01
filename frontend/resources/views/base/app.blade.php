@@ -7,7 +7,7 @@
     <title>Tracer Study & Career Navigation</title>
 </head>
 
-<body>
+<body class="bg-[#F8F9FA]">
     <!-- Hamburger Menu -->
     @include('include.hamburger_menu')
     
@@ -15,7 +15,7 @@
         <!-- Navbar -->
         @include('include.navbar')
 
-        <main class="pt-10 px-8">
+        <main class="pt-10 px-10">
             @yield('content')
         </main>
     </div>
