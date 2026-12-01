@@ -51,7 +51,7 @@
         @endphp
 
         <!-- Dropdown Filter Global -->
-        <div class="border border-gray-200 rounded-lg p-6 mb-10">
+        <div class="border border-gray-200 rounded-lg p-6 mb-14">
             <div class="flex gap-2.5 mb-8">
                 <svg class="w-8 h-8 shrink-0" fill="none" stroke="#0F294A" stroke-width="1" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
@@ -130,66 +130,65 @@
         </div>
 
         <!-- KPI Summary -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-10 justify-items-center">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 mb-10 justify-items-center 
+                rounded-lg border border-gray-200 px-2 py-6">
 
             <!-- Total Responden -->
             <div>
-                <p class="text-sm text-gray-500 mb-3">
+                <p class="text-sm text-[#0F294A] font-medium mb-2">
                     Total Responden
                 </p>
 
-                <h2 class="text-3xl font-semibold text-[#0F294A]">
+                <h2 class="text-4xl font-semibold text-[#0F294A]">
                     {{ number_format($totalResponden) }}
                 </h2>
             </div>
 
             <!-- Rata-rata Waktu Tunggu -->
-            <div>
-                <p class="text-sm text-gray-500 mb-3">
+            <div class="border-l border-gray-300 px-10">
+                <p class="text-sm text-[#0F294A] font-medium mb-2">
                     Rata-rata Waktu Tunggu
                 </p>
 
-                <h2 class="text-3xl font-semibold text-[#0F294A]">
+                <h2 class="text-4xl font-semibold text-[#0F294A]">
                     {{ number_format($rataWaktu, 2) }}
                     <span class="text-base font-normal ml-1">bln</span>
                 </h2>
             </div>
 
             <!-- Sesuai -->
-            <div>
-                <p class="text-sm text-gray-500 mb-3">
+            <div class="border-l border-gray-300 px-10">
+                <p class="text-sm text-[#0F294A] font-medium mb-2">
                     Sesuai
                 </p>
 
-                <h2 class="text-3xl font-semibold text-[#2E9E6B]">
+                <h2 class="text-4xl font-semibold text-[#2E9E6B]">
                     {{ number_format($persenSesuai, 1) }}%
                 </h2>
             </div>
 
             <!-- Sebagian Sesuai -->
-            <div>
-                <p class="text-sm text-gray-500 mb-3">
+            <div class="border-l border-gray-300 px-10">
+                <p class="text-sm text-[#0F294A] font-medium mb-2">
                     Sebagian Sesuai
                 </p>
 
-                <h2 class="text-3xl font-semibold text-[#F59E0B]">
+                <h2 class="text-4xl font-semibold text-[#F59E0B]">
                     {{ number_format($persenSebagian, 1) }}%
                 </h2>
             </div>
 
             <!-- Tidak Sesuai -->
-            <div>
-                <p class="text-sm text-gray-500 mb-3">
+            <div class="border-l border-gray-300 px-10">
+                <p class="text-sm text-[#0F294A] font-medium mb-2">
                     Tidak Sesuai
                 </p>
 
-                <h2 class="text-3xl font-semibold text-[#e73841]">
+                <h2 class="text-4xl font-semibold text-[#e73841]">
                     {{ number_format($persenTidak, 1) }}%
                 </h2>
             </div>
         </div>
-
-        <hr class="border-gray-200 mb-12">
 
 
         <!-- Grafik Distribusi Bidang Pekerjaan dan waktu tunggu -->
@@ -233,7 +232,7 @@
         <!-- Tabel Kesesuaian Pekerjaan dengan Prodi -->
         <div class="w-full bg-white border border-gray-200 rounded-xl p-4 mb-8">
             <h3 class=" text-[#0F294A] text-lg font-medium">Kesesuaian Pekerjaan Dengan Prodi</h3>
-            <p class="mt-2 mb-6 text-sm text-gray-500">Tabel daftar kesesuaian pekerjaan dengan prodi</p>
+            <p class="mt-2 mb-6 text-sm text-gray-400">Tabel daftar kesesuaian pekerjaan dengan prodi</p>
 
             <!-- Tabel -->
             <div class="mb-2 overflow-x-auto rounded-lg border border-gray-200">

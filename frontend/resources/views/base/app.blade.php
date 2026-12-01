@@ -15,7 +15,7 @@
         <!-- Navbar -->
         @include('include.navbar')
 
-        <main class="pt-8 px-8">
+        <main class="pt-10 px-8">
             @yield('content')
         </main>
     </div>

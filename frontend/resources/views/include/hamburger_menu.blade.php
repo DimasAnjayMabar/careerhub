@@ -11,8 +11,8 @@
     <!-- Daftar Menu Hamburger (Otomatis Menyala Saat Aktif) -->
     <nav class="p-4 space-y-3">
         <!-- Menu 1: Dashboard Tracer Study -->
-        <a href="/dashboard-tracer-study" 
-           class="flex items-center gap-3 px-3 py-3 rounded-lg font-medium transition {{ request()->is('dashboard-tracer-study*') ? 'bg-[#1E3A8A] text-white shadow-sm' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
+        <a href="/" 
+           class="flex items-center gap-3 px-3 py-3 rounded-lg font-medium transition {{ request()->is('/') ? 'bg-[#1E3A8A] text-white shadow-sm' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
             <!-- Ikon Dashboard -->
             <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
@@ -21,8 +21,8 @@
         </a>
 
         <!-- Menu 2: Peta Kompetensi Dunia Kerja -->
-        <a href="/" 
-           class="flex items-center gap-3 px-3 py-3 rounded-lg font-medium transition {{ request()->is('/', 'soft-skills*', 'sertifikasi*', 'matriks*') ? 'bg-[#1E3A8A] text-white shadow-sm' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
+        <a href="/hard-skills" 
+           class="flex items-center gap-3 px-3 py-3 rounded-lg font-medium transition {{ request()->is('hard-skills*', 'soft-skills*', 'sertifikasi*', 'matriks*') ? 'bg-[#1E3A8A] text-white shadow-sm' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
 
             <!-- Ikon Map  -->
             <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

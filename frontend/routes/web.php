@@ -8,7 +8,7 @@ use App\Http\Controllers\ControllerFitur4;
 use App\Http\Controllers\ControllerUpload;
 
 // Fitur 1
-Route::get('/', [ControllerFitur1::class, 'hardSkills']);
+Route::get('/hard-skills', [ControllerFitur1::class, 'hardSkills']);
 Route::get('/soft-skills', [ControllerFitur1::class, 'softSkills']);
 Route::get('/sertifikasi', [ControllerFitur1::class, 'sertifikasi']);
 Route::get('/matriks', [ControllerFitur1::class, 'matriks']);
@@ -20,7 +20,7 @@ Route::get('/tren-angkatan', [ControllerFitur2::class, 'tren']);
 Route::get('/waktu-tunggu', [ControllerFitur2::class, 'waktuTunggu']);
 
 // Fitur 3
-Route::get('/dashboard-tracer-study', [ControllerFitur3::class, 'dashboard']);
+Route::get('/', [ControllerFitur3::class, 'dashboard']);
 
 // Fitur 4
 Route::get('/career-navigation/{tab?}', [ControllerFitur4::class, 'careerNavigation'])->where('tab', 'matcher');;
@@ -32,6 +32,3 @@ Route::get('/master-data', [ControllerUpload::class, 'index'])->name('base.uploa
 Route::post('/master-data/upload', [ControllerUpload::class, 'upload'])->name('base.upload');
 Route::delete('/master-data', [ControllerUpload::class, 'destroy'])->name('base.upload.destroy');
 
-// Route::get('/master-data', function () {
-//     return view('base/upload');
-// });

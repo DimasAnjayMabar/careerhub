@@ -17,9 +17,9 @@
     <!-- Menu menu -->
     <nav class="grid grid-cols-4 gap-4 border-b border-gray-200">
 
-        <div class="pb-2 border-b-2 {{ request()->is('/') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
-            <a href="/"
-                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('/') ? ' text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
+        <div class="pb-2 border-b-2 {{ request()->is('hard-skills*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
+            <a href="/hard-skills"
+                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('hard-skills') ? ' text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
                 Hard Skills per Bidang
             </a>
         </div>
