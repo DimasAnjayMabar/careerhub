@@ -93,7 +93,6 @@ class ControllerFitur1 extends Controller
     {
         [$payload, $error] = $this->ambil($api);
 
-        // PERBAIKAN: sebelumnya array_keys($payload[$kunci]) -> hanya bidang yang punya data kategori ini
         $bidangList = $this->semuaBidang($payload);
 
         // Pilihan "Semua Bidang" mengirim ?bidang= (kosong). Parameter tidak ada atau tidak valid
@@ -110,8 +109,7 @@ class ControllerFitur1 extends Controller
             'bidangList' => $bidangList,
             'bidang'     => $bidang,
             'semua'      => $semua,
-            // satu bidang: data bidang itu. Semua bidang: jumlah tiap skill dijumlahkan lintas bidang,
-            // bentuknya sama dengan data satu bidang, jadi view grafik dan tabel tidak perlu diubah.
+           
             'data'       => $semua
                 ? $this->gabungkan($payload[$kunci] ?? [])
                 : ($payload[$kunci][$bidang] ?? []),

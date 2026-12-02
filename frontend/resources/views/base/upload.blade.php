@@ -32,7 +32,7 @@
     <!--  -->
     <!-- Data saat ini -->
     @if ($file)
-        <div class="mb-6 flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="mb-8 flex flex-col gap-4 rounded-xl border border-gray-200/60 bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
             <div class="flex min-w-0 items-center gap-4">
                 <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#0F294A]">
                     <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -116,11 +116,11 @@
         <!-- hanya show kl pas upload -->
     @if (session('upload_summary'))
         @php $s = session('upload_summary'); @endphp
-        <div class="mb-6 rounded-xl border border-gray-200 bg-white p-5">
+        <div class="mb-6 rounded-xl border border-gray-200/60 bg-white p-6 shadow-xs">
             <h3 class="mb-4 font-semibold text-[#0F294A]">Ringkasan hasil upload</h3>
 
             <div class="grid grid-cols-3 gap-3 text-center">
-                <div class="rounded-lg bg-gray-50 p-3">
+                <div class="rounded-lg bg-[#2B72D6]/5 p-3">
                     <p class="text-xl font-semibold text-[#0F294A]">{{ $s['jumlah_baris'] ?? 0 }}</p>
                     <p class="text-xs text-gray-500">Baris di file</p>
                 </div>
@@ -157,7 +157,7 @@
     @if ($file)
         @php $fade = !$showAll && $total > $previewLimit; @endphp
 
-        <div class="overflow-hidden rounded-xl border border-gray-200 bg-white mb-6">
+        <div class="overflow-hidden rounded-xl border border-gray-200/60 shadow-xs bg-white mb-10">
             <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-4">
                 <div>
                     <h3 class="font-semibold text-[#0F294A] mb-1">Data Responden</h3>
@@ -202,7 +202,7 @@
                                         default           => 'bg-red-50 text-red-600',
                                     };
                                 @endphp
-                                <tr class="hover:bg-gray-50/70">
+                                <tr class="hover:bg-[#2B72D6]/5 transition">
                                     <td class="px-5 py-3 text-gray-500">{{ $start + $i }}</td>
                                     <td class="px-5 py-3">{{ $row['angkatan'] }}</td>
                                     <td class="px-5 py-3">{{ $row['prodi'] }}</td>

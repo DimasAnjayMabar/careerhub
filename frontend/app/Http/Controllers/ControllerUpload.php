@@ -16,10 +16,6 @@ class ControllerUpload extends Controller
     private const PER_PAGE = 10;
     private const CACHE_KEY = 'master_data.current_file';
 
-    // =====================================================
-    // HALAMAN MASTER DATA
-    // =====================================================
-
     public function index(Request $request)
     {
         $file = $this->getCurrentFile();
@@ -68,10 +64,7 @@ class ControllerUpload extends Controller
         ]);
     }
 
-    // =====================================================
-    // UPLOAD FILE EXCEL
-    // =====================================================
-
+    // Upload Excel
     public function upload(Request $request): RedirectResponse
     {
         $request->validate(
@@ -124,10 +117,8 @@ class ControllerUpload extends Controller
             ->with('upload_summary', $summary);
     }
 
-    // =====================================================
-    // HAPUS DATA
-    // =====================================================
-
+   
+    // Hapus data
     public function destroy(): RedirectResponse
     {
         try {
@@ -158,19 +149,15 @@ class ControllerUpload extends Controller
             ->with('success', 'Data berhasil dihapus.');
     }
 
-    // =====================================================
-    // AMBIL INFORMASI FILE AKTIF
-    // =====================================================
 
+    // Ambil informasi file aktif
     private function getCurrentFile(): ?array
     {
         return Cache::get(self::CACHE_KEY);
     }
 
-    // =====================================================
-    // AMBIL DATA RESPONDEN
-    // =====================================================
 
+    // Ambil data responden
     /**
      * @return array{data: array<int, array>, total: int}
      */
@@ -190,10 +177,9 @@ class ControllerUpload extends Controller
         ];
     }
 
-    // =====================================================
-    // KIRIM FILE KE FASTAPI
-    // =====================================================
 
+   
+    // kirim file ke fastapi
     private function sendToBackend(UploadedFile $file): array
     {
         $response = Http::timeout(120)
@@ -225,10 +211,8 @@ class ControllerUpload extends Controller
         return $data['summary'] ?? $data;
     }
 
-    // =====================================================
-    // HELPER URL FASTAPI
-    // =====================================================
 
+    // HELPER URL FASTAPI
     private function backendUrl(string $endpoint): string
     {
         return rtrim(
