@@ -17,30 +17,30 @@
     <!-- Menu menu -->
     <nav class="grid grid-cols-4 gap-4 border-b border-gray-200">
 
-        <div class="pb-2 border-b-2 {{ request()->is('hard-skills*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
-            <a href="/hard-skills"
-                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('hard-skills') ? ' text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
-                Hard Skills per Bidang
+        <div class="pb-2 border-b-2 {{ request()->is('tracer-study/hard-skill*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
+            <a href="/tracer-study/hard-skill"
+                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('tracer-study/hard-skill') ? ' text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
+                Hard Skill per Bidang
             </a>
         </div>
 
-        <div class="pb-2 border-b-2 {{ request()->is('soft-skills*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
-            <a href="/soft-skills"
-                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('soft-skills') ? 'text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
-                Soft Skills per Bidang
+        <div class="pb-2 border-b-2 {{ request()->is('tracer-study/soft-skill*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
+            <a href="/tracer-study/soft-skill"
+                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('tracer-study/soft-skill') ? 'text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
+                Soft Skill per Bidang
             </a>
         </div>
 
-        <div class="pb-2 border-b-2 {{ request()->is('sertifikasi*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
-            <a href="/sertifikasi"
-                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('sertifikasi') ? 'text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
+        <div class="pb-2 border-b-2 {{ request()->is('tracer-study/sertifikasi*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
+            <a href="/tracer-study/sertifikasi"
+                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('tracer-study/sertifikasi') ? 'text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
                 Sertifikasi yang Bermanfaat
             </a>
         </div>
 
-        <div class="pb-2 border-b-2 {{ request()->is('matriks*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
-            <a href="/matriks"
-                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('matriks-prodi-bidang') ? 'text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
+        <div class="pb-2 border-b-2 {{ request()->is('tracer-study/matriks*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
+            <a href="/tracer-study/matriks"
+                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('tracer-study/matriks') ? 'text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
                 Matriks Prodi x Bidang
             </a>
         </div>

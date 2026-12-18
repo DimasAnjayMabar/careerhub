@@ -15,30 +15,30 @@
 
     <!-- menu menu -->
     <div class="grid grid-cols-4 gap-4 border-b border-gray-200">
-        <div class="pb-2 border-b-2 {{ request()->is('skill-gap*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
-            <a href="/skill-gap"
-                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('skill-gap*') ? ' text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
+        <div class="pb-2 border-b-2 {{ request()->is('tracer-study/skill-gap*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
+            <a href="/tracer-study/skill-gap"
+                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('tracer-study/skill-gap*') ? ' text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
                 Ranking Skill Gap Terbesar
             </a>
         </div>
 
-        <div class="pb-2 border-b-2 {{ request()->is('dibutuhkan-dirasakurang*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
-            <a href="/dibutuhkan-dirasakurang"
-                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('dibutuhkan-dirasakurang*') ? 'text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
+        <div class="pb-2 border-b-2 {{ request()->is('tracer-study/dibutuhkan-tidak-disebut*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
+            <a href="/tracer-study/dibutuhkan-tidak-disebut"
+                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('tracer-study/dibutuhkan-tidak-disebut*') ? 'text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
                 Dibutuhkan Industri & Tidak Disebut
             </a>
         </div>
 
-        <div class="pb-2 border-b-2 {{ request()->is('tren-angkatan*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
-            <a href="/tren-angkatan"
-                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('tren-angkatan*') ? 'text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
+        <div class="pb-2 border-b-2 {{ request()->is('tracer-study/tren-skill*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
+            <a href="/tracer-study/tren-skill"
+                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('tracer-study/tren-skill*') ? 'text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
                 Tren Skill Tidak Disebut
             </a>
         </div>
 
-        <div class="pb-2 border-b-2 {{ request()->is('waktu-tunggu*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
-            <a href="/waktu-tunggu"
-                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('waktu-tunggu*') ? 'text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
+        <div class="pb-2 border-b-2 {{ request()->is('tracer-study/waktu-tunggu*') ? 'border-[#1E3A8A]' : 'border-transparent' }}">
+            <a href="/tracer-study/waktu-tunggu"
+                class="block px-4 py-2 text-center rounded-lg font-medium transition {{ request()->is('tracer-study/waktu-tunggu*') ? 'text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
                 Waktu Tunggu Berdasar Skill Gap
             </a>
         </div>

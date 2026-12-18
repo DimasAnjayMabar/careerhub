@@ -19,6 +19,7 @@ Jalankan: uvicorn main:app --reload --port 8001
 from __future__ import annotations
 
 import asyncio
+from contextlib import asynccontextmanager
 import json
 import os
 from typing import Optional
@@ -108,6 +109,22 @@ bus = EventBus()
 # =========================================================
 # PERSIST: MASTER
 # =========================================================
+def _normalize_existing_master() -> bool:
+    changed = False
+    mapping = (
+        (PRODI, "nama_prodi"),
+        (BIDANG, "nama_bidang"),
+        (SKILL, "nama_skill"),
+        (PENCAPAIAN, "nama_pencapaian"),
+    )
+    for collection, key in mapping:
+        for item in collection:
+            if key in item and isinstance(item[key], str):
+                formatted = normalizer.normalize_display_name(item[key])
+                if formatted != item[key]:
+                    item[key] = formatted
+                    changed = True
+    return changed
 
 def _load_master() -> None:
     """
@@ -133,6 +150,8 @@ def _load_master() -> None:
             f"[master] dimuat: {len(SKILL)} skill, {len(PENCAPAIAN)} pencapaian, "
             f"{len(ALIAS)} alias, {len(PRODI)} prodi, {len(BIDANG)} bidang"
         )
+        if _normalize_existing_master():
+            _save_master()
     except Exception as e:
         print(f"[master] gagal load: {e} — mulai kosong")
         ALIAS = dict(normalizer.DEFAULT_ALIAS)
@@ -241,20 +260,23 @@ def _payload_all() -> dict:
 # APP
 # =========================================================
 
-app = FastAPI(title="Alumni Skill Tool (Offline, Plug-and-Play)")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    _load_master()
+    _load_data()
+    yield
+
+
+app = FastAPI(
+    title="Alumni Skill Tool (Offline, Plug-and-Play)",
+    lifespan=lifespan,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:3000", "http://localhost:3000", "http://0.0.0.0:3000"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@app.on_event("startup")
-def _on_startup():
-    _load_master()
-    _load_data()
-
 
 # =========================================================
 # ROUTES: STATUS
@@ -278,13 +300,31 @@ def status():
 # =========================================================
 
 @app.post("/ingest")
-async def ingest(file: UploadFile = File(...)):
+async def ingest(
+    files: Optional[list[UploadFile]] = File(default=None),
+    file: Optional[UploadFile] = File(default=None),
+):
     global RESPONDEN
 
-    content = await file.read()
+    incoming: list[UploadFile] = []
+    if files:
+        incoming.extend(files)
+    if file is not None:
+        incoming.append(file)
+
+    if not incoming:
+        return {"ok": False, "error": "Minimal 1 file Excel harus diunggah."}
+
+    payload_files: list[tuple[str, bytes]] = []
+    for f in incoming:
+        content = await f.read()
+        if not content:
+            return {"ok": False, "error": f"File '{f.filename or 'tanpa nama'}' kosong."}
+        payload_files.append((f.filename or "upload.xlsx", content))
+
     try:
-        new_responden, summary = upload.ingest_excel(
-            content, SKILL, PENCAPAIAN, PRODI, BIDANG, ALIAS
+        new_responden, summary = upload.ingest_multiple_excel(
+            payload_files, SKILL, PENCAPAIAN, PRODI, BIDANG, ALIAS
         )
     except Exception as e:
         return {"ok": False, "error": str(e)}
@@ -467,3 +507,8 @@ async def stream():
             "X-Accel-Buffering": "no",
         },
     )
+    
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run("main:app", host="127.0.0.1", port=3000, reload=True)

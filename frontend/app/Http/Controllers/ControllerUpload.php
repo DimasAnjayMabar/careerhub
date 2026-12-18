@@ -64,30 +64,55 @@ class ControllerUpload extends Controller
         ]);
     }
 
-    // Upload Excel
+    // Upload Excel (mendukung 1 atau banyak file)
     public function upload(Request $request): RedirectResponse
     {
-        $request->validate(
-            [
-                'file' => [
-                    'required',
-                    'file',
-                    'mimes:xlsx,xls',
-                    'max:10240',
-                ],
-            ],
-            [
-                'file.required' => 'Pilih file Excel terlebih dahulu.',
-                'file.mimes' => 'Format file harus .xlsx atau .xls.',
-                'file.max' => 'Ukuran file maksimal 10 MB.',
-                'file.uploaded' => 'File gagal diunggah. Coba lagi.',
-            ]
-        );
+        $useLegacyKey = $request->hasFile('file') && !$request->hasFile('files');
 
-        $uploaded = $request->file('file');
+        if ($useLegacyKey) {
+            $raw = $request->file('file');
+            $request->validate(
+                is_array($raw)
+                    ? [
+                        'file' => ['required', 'array', 'min:1'],
+                        'file.*' => ['required', 'file', 'mimes:xlsx,xls', 'max:10240'],
+                    ]
+                    : [
+                        'file' => ['required', 'file', 'mimes:xlsx,xls', 'max:10240'],
+                    ],
+                [
+                    'file.required' => 'Pilih file Excel terlebih dahulu.',
+                    'file.mimes' => 'Format file harus .xlsx atau .xls.',
+                    'file.max' => 'Ukuran file maksimal 10 MB.',
+                    'file.uploaded' => 'File gagal diunggah. Coba lagi.',
+                    'file.*.mimes' => 'Semua file harus berformat .xlsx atau .xls.',
+                    'file.*.max' => 'Ukuran masing-masing file maksimal 10 MB.',
+                    'file.*.uploaded' => 'Salah satu file gagal diunggah. Coba lagi.',
+                ]
+            );
+            $uploadedFiles = array_values(is_array($raw) ? $raw : [$raw]);
+        } else {
+            $request->validate(
+                [
+                    'files' => ['required', 'array', 'min:1'],
+                    'files.*' => ['required', 'file', 'mimes:xlsx,xls', 'max:10240'],
+                ],
+                [
+                    'files.required' => 'Pilih minimal satu file Excel terlebih dahulu.',
+                    'files.array' => 'Format unggahan tidak valid.',
+                    'files.min' => 'Pilih minimal satu file Excel terlebih dahulu.',
+                    'files.*.required' => 'Salah satu file tidak valid.',
+                    'files.*.file' => 'Salah satu file gagal diunggah.',
+                    'files.*.mimes' => 'Semua file harus berformat .xlsx atau .xls.',
+                    'files.*.max' => 'Ukuran masing-masing file maksimal 10 MB.',
+                    'files.*.uploaded' => 'Salah satu file gagal diunggah. Coba lagi.',
+                ]
+            );
+            $uploadedFiles = array_values($request->file('files'));
+        }
 
         try {
-            $summary = $this->sendToBackend($uploaded);
+            $summary = $this->sendToBackend($uploadedFiles);
 
         } catch (ConnectionException $e) {
             report($e);
@@ -104,16 +129,30 @@ class ControllerUpload extends Controller
             ]);
         }
 
+        $filenames = array_map(
+            fn (UploadedFile $f) => $f->getClientOriginalName(),
+            $uploadedFiles
+        );
+
         // Simpan informasi file aktif
         Cache::forever(self::CACHE_KEY, [
-            'filename' => $uploaded->getClientOriginalName(),
+            'filename' => count($filenames) === 1
+                ? $filenames[0]
+                : implode(', ', $filenames),
+            'filenames' => $filenames,
+            'file_count' => count($filenames),
             'uploaded_at' => now()->toDateTimeString(),
             'total_rows' => $summary['jumlah_diproses'] ?? 0,
         ]);
 
+        $count = count($uploadedFiles);
+        $message = $count === 1
+            ? 'File berhasil diunggah dan menggantikan data sebelumnya.'
+            : "{$count} file berhasil diunggah dan menggantikan data sebelumnya.";
+
         return redirect()
             ->route('base.upload.index')
-            ->with('success', 'File berhasil diunggah dan menggantikan data sebelumnya.')
+            ->with('success', $message)
             ->with('upload_summary', $summary);
     }
 
@@ -177,18 +216,22 @@ class ControllerUpload extends Controller
         ];
     }
 
-
-   
-    // kirim file ke fastapi
-    private function sendToBackend(UploadedFile $file): array
+    /**
+     * @param  array<int, UploadedFile>  $files
+     */
+    private function sendToBackend(array $files): array
     {
-        $response = Http::timeout(120)
-            ->attach(
-                'file',
+        $request = Http::timeout(120);
+
+        foreach ($files as $file) {
+            $request = $request->attach(
+                'files',
                 file_get_contents($file->getRealPath()),
                 $file->getClientOriginalName()
-            )
-            ->post($this->backendUrl('ingest'));
+            );
+        }
+
+        $response = $request->post($this->backendUrl('ingest'));
 
         if ($response->failed()) {
             $detail = $response->json('detail');
@@ -216,7 +259,7 @@ class ControllerUpload extends Controller
     private function backendUrl(string $endpoint): string
     {
         return rtrim(
-            (string) config('services.career_api.url'),
+            (string) config('services.python.url'),
             '/'
         ) . '/' . ltrim($endpoint, '/');
     }

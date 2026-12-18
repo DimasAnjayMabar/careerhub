@@ -14,7 +14,7 @@
 
             <!-- Dropdown Form -->
             <div class="mb-8">
-                <form method="GET" action="/career-navigation">
+                <form method="GET" action="/tracer-study-career-navigation">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <!-- Bidang 1 -->
                         <div>
@@ -52,20 +52,28 @@
                                 Pilih Bidang 2
                             </label>
 
-                            <select name="bidang2" id="bidang2"onchange="this.form.submit()" class="appearance-none w-full bg-gray-100 text-[#0F294A] px-4 py-2.5 rounded-lg border border-transparent cursor-pointer
-                                hover:bg-gray-200/70 focus:outline-none focus:bg-white focus:border-[#2B72D6] focus:ring-2 focus:ring-[#2B72D6]/20">
+                            <div class="relative">
+                                <select name="bidang2" id="bidang2"onchange="this.form.submit()" class="appearance-none w-full bg-gray-100 text-[#0F294A] px-4 py-2.5 rounded-lg border border-transparent cursor-pointer
+                                    hover:bg-gray-200/70 focus:outline-none focus:bg-white focus:border-[#2B72D6] focus:ring-2 focus:ring-[#2B72D6]/20">
 
-                                <option value="">(tidak ada)</option>
+                                    <option value="">(tidak ada)</option>
 
-                                @foreach ($bidangList as $b)
-                                    @if ($b !== $bidang1)
-                                        <option value="{{ $b }}"
-                                            @selected($b === $bidang2)>
-                                            {{ $b }}
-                                        </option>
-                                    @endif
-                                @endforeach
-                            </select>
+                                    @foreach ($bidangList as $b)
+                                        @if ($b !== $bidang1)
+                                            <option value="{{ $b }}"
+                                                @selected($b === $bidang2)>
+                                                {{ $b }}
+                                            </option>
+                                        @endif
+                                    @endforeach
+                                </select>
+
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-gray-600">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor"stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </form>

@@ -8,7 +8,7 @@ Filosofi:
     1. Case & whitespace (lowercase, trim, collapse space)
     2. Alias manual (teamwork → kerja tim, py → python, si → sistem informasi, ...)
     3. Fuzzy match ke master (ratio ≥ 0.9) → merge otomatis
-    4. Tidak match → buat entitas BARU (approved) + tambah ke master + alias
+    4. Tidak match → buat entitas BARU (approved, display name dirapikan) + tambah ke master + alias
 - Semua otomatis, tanpa review manual.
 
 Modul ini TIDAK menyimpan state. State (master & alias_map) disediakan oleh
@@ -157,9 +157,155 @@ DEFAULT_ALIAS: dict[str, str] = {
 # Placeholder kosong → dianggap tidak ada nilai.
 PLACEHOLDER_EMPTY = {"", "-", "n/a", "na", "none", "tidak ada", "tidak", "null", "nil"}
 
+# Kata penghubung/preposisi yang dibiarkan lowercase bila bukan kata pertama
+# dan berdiri sendiri (bukan bagian dari istilah bertanda '/' atau '-').
+_LOWER_WORDS = {
+    "dan", "atau", "di", "ke", "dari", "untuk", "pada", "yang", "dengan", "dalam", "sebagai",
+    "of", "and", "or", "for", "in", "on", "to", "with", "by", "at", "as", "the", "a", "an", "vs",
+}
+
+# Pengecualian kapitalisasi tampilan (brand, akronim, istilah teknis & pajak/akuntansi).
+_SPECIAL_CASES: dict[str, str] = {
+    # Brand / mixed-case tech & software
+    "javascript": "JavaScript",
+    "typescript": "TypeScript",
+    "mysql": "MySQL",
+    "postgresql": "PostgreSQL",
+    "mongodb": "MongoDB",
+    "nosql": "NoSQL",
+    "graphql": "GraphQL",
+    "nodejs": "Node.js",
+    "node.js": "Node.js",
+    "nextjs": "Next.js",
+    "next.js": "Next.js",
+    "vuejs": "Vue.js",
+    "vue.js": "Vue.js",
+    "reactjs": "React.js",
+    "react.js": "React.js",
+    "fastapi": "FastAPI",
+    "pytorch": "PyTorch",
+    "tensorflow": "TensorFlow",
+    "numpy": "NumPy",
+    "scipy": "SciPy",
+    "opencv": "OpenCV",
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "linkedin": "LinkedIn",
+    "powerbi": "Power BI",
+    "powerpoint": "PowerPoint",
+    "quickbooks": "QuickBooks",
+    "salesforce": "Salesforce",
+    "devops": "DevOps",
+    "devsecops": "DevSecOps",
+    "jquery": "jQuery",
+    "wordpress": "WordPress",
+    "autocad": "AutoCAD",
+    "latex": "LaTeX",
+    "ios": "iOS",
+    "macos": "macOS",
+    ".net": ".NET",
+    "asp.net": "ASP.NET",
+    "vb.net": "VB.NET",
+    "ecommerce": "E-Commerce",
+    "e-commerce": "E-Commerce",
+    "e-faktur": "e-Faktur",
+    "e-spt": "e-SPT",
+    "e-filing": "e-Filing",
+    "pph": "PPh",
+    "saas": "SaaS",
+    "paas": "PaaS",
+    "iaas": "IaaS",
+    "2d": "2D",
+    "3d": "3D",
+    "b2b": "B2B",
+    "b2c": "B2C",
+    "c#": "C#",
+    "c++": "C++",
+    "scikit-learn": "scikit-learn",
+    "ms": "MS",
+    "phd": "PhD",
+    # Acronyms
+    "sql": "SQL",
+    "pl/sql": "PL/SQL",
+    "t-sql": "T-SQL",
+    "vba": "VBA",
+    "vlookup": "VLOOKUP",
+    "html": "HTML",
+    "css": "CSS",
+    "php": "PHP",
+    "api": "API",
+    "rest": "REST",
+    "ui": "UI",
+    "ux": "UX",
+    "ui/ux": "UI/UX",
+    "ci/cd": "CI/CD",
+    "ai": "AI",
+    "ml": "ML",
+    "nlp": "NLP",
+    "it": "IT",
+    "hr": "HR",
+    "hrd": "HRD",
+    "erp": "ERP",
+    "sap": "SAP",
+    "myob": "MYOB",
+    "seo": "SEO",
+    "sem": "SEM",
+    "smm": "SMM",
+    "qa": "QA",
+    "qc": "QC",
+    "aws": "AWS",
+    "gcp": "GCP",
+    "kpi": "KPI",
+    "roi": "ROI",
+    "crm": "CRM",
+    "bi": "BI",
+    "etl": "ETL",
+    "oop": "OOP",
+    "mvc": "MVC",
+    "jwt": "JWT",
+    "http": "HTTP",
+    "https": "HTTPS",
+    "ssh": "SSH",
+    "dns": "DNS",
+    "vpn": "VPN",
+    "pdf": "PDF",
+    "ppt": "PPT",
+    "spss": "SPSS",
+    "psak": "PSAK",
+    "ifrs": "IFRS",
+    "gaap": "GAAP",
+    "ppn": "PPN",
+    "npwp": "NPWP",
+    "vat": "VAT",
+    "esg": "ESG",
+    "iso": "ISO",
+    "cpa": "CPA",
+    "cma": "CMA",
+    "cfa": "CFA",
+    "cia": "CIA",
+    "acca": "ACCA",
+    "bumn": "BUMN",
+    "umkm": "UMKM",
+    "sdm": "SDM",
+    "pr": "PR",
+    "r&d": "R&D",
+    "p&l": "P&L",
+    "f&b": "F&B",
+    "q&a": "Q&A",
+    "iot": "IoT",
+    "s1": "S1",
+    "s2": "S2",
+    "s3": "S3",
+    "d3": "D3",
+    "d4": "D4",
+    "ii": "II",
+    "iii": "III",
+    "iv": "IV",
+}
+
 
 # =========================================================
-# UTIL: NORMALISASI DASAR
+# UTIL: NORMALISASI DASAR & TAMPILAN
 # =========================================================
 
 def normalize_for_lookup(name) -> str:
@@ -171,6 +317,75 @@ def normalize_for_lookup(name) -> str:
     s = str(name).strip().lower()
     s = re.sub(r"\s+", " ", s)
     return s
+
+
+def _format_atom(atom: str, *, allow_lower: bool) -> str:
+    if not atom:
+        return atom
+
+    lower = atom.lower()
+    if lower in _SPECIAL_CASES:
+        return _SPECIAL_CASES[lower]
+
+    if allow_lower and lower in _LOWER_WORDS:
+        return lower
+
+    # Pertahankan mixed-case yang disengaja (mis. FastAPI, HubSpot)
+    if not atom.islower() and not atom.isupper():
+        return atom
+
+    # Kapitalkan huruf alfabet pertama (aman untuk apostrof seperti master's → Master's)
+    chars = list(lower)
+    for i, ch in enumerate(chars):
+        if ch.isalpha():
+            chars[i] = ch.upper()
+            break
+    return "".join(chars)
+
+
+def _format_token(token: str, *, is_first: bool) -> str:
+    m = re.match(r'^([(\[{"“‘]*)(.*?)([)\]}"”’.,;:!?]*)$', token)
+    lead, core, trail = m.groups() if m else ("", token, "")
+    if not core:
+        return token
+
+    lower_core = core.lower()
+    if lower_core in _SPECIAL_CASES:
+        return f"{lead}{_SPECIAL_CASES[lower_core]}{trail}"
+
+    slash_parts = re.split(r"(/)", core)
+    out: list[str] = []
+    for s_part in slash_parts:
+        if s_part == "/":
+            out.append(s_part)
+            continue
+        if s_part.lower() in _SPECIAL_CASES:
+            out.append(_SPECIAL_CASES[s_part.lower()])
+            continue
+
+        hyphen_parts = re.split(r"(-)", s_part)
+        # Hanya lowercase preposisi jika berdiri sendiri (hindari "brevet a/B" atau "on-Page")
+        allow_lower = (not is_first) and len(slash_parts) == 1 and len(hyphen_parts) == 1
+        for h_part in hyphen_parts:
+            if h_part == "-":
+                out.append(h_part)
+            else:
+                out.append(_format_atom(h_part, allow_lower=allow_lower))
+
+    return f"{lead}{''.join(out)}{trail}"
+
+
+def normalize_display_name(name) -> str:
+    """Rapikan kapitalisasi nama master data untuk tampilan UI."""
+    if name is None:
+        return ""
+    if isinstance(name, float) and pd.isna(name):
+        return ""
+    cleaned = re.sub(r"\s+", " ", str(name)).strip()
+    if not cleaned:
+        return ""
+    tokens = cleaned.split(" ")
+    return " ".join(_format_token(tok, is_first=(i == 0)) for i, tok in enumerate(tokens))
 
 
 def is_placeholder(name) -> bool:
@@ -279,7 +494,8 @@ def _resolve_generic(
     # --- Lapis 2: exact ---
     for item in state:
         if normalize_for_lookup(item[name_key]) == key:
-            alias_map[key] = item[name_key]
+            if key not in alias_map:
+                alias_map[key] = item[name_key]
             return {
                 id_key: item[id_key], name_key: item[name_key],
                 "is_new": False, "match_method": "exact",
@@ -294,7 +510,8 @@ def _resolve_generic(
         best_key, ratio = fuzzy_match(key, list(candidates_by_key.keys()))
         if best_key is not None:
             item = candidates_by_key[best_key]
-            alias_map[key] = item[name_key]
+            if key not in alias_map:
+                alias_map[key] = item[name_key]
             return {
                 id_key: item[id_key], name_key: item[name_key],
                 "is_new": False, "match_method": "fuzzy",
@@ -302,20 +519,22 @@ def _resolve_generic(
             }
 
     # --- Lapis 4: baru ---
+    display_name = normalize_display_name(raw_str)
     new_id = max([item[id_key] for item in state] + [0]) + 1
     new_item = {
         id_key: new_id,
-        name_key: raw_str,
+        name_key: display_name,
         "status": "approved",
         "dibuat_dari": [raw_str],
     }
     if extra_fields:
         new_item.update(extra_fields)
     state.append(new_item)
-    alias_map[key] = raw_str
+    if key not in alias_map:
+        alias_map[key] = display_name
 
     return {
-        id_key: new_id, name_key: raw_str,
+        id_key: new_id, name_key: display_name,
         "is_new": True, "match_method": "new",
         "raw": raw_str, "fuzzy_ratio": None,
     }
@@ -337,8 +556,6 @@ def resolve_skill(
     Catatan: `jenis` ("hard"/"soft") diperlakukan sebagai bagian dari identitas.
     Skill dengan nama sama tapi jenis beda → dianggap beda entitas.
     """
-    # filter state berdasarkan jenis agar fuzzy tidak salah lintas jenis
-    # (kita pakai list view, bukan mutasi, lalu resolve ke list asli)
     if is_placeholder(raw_name):
         return {
             "skill_id": None, "nama_skill": None, "is_new": False,
@@ -375,7 +592,8 @@ def resolve_skill(
         and x["jenis_skill"] == jenis
     )
     if s:
-        alias_map[key] = s["nama_skill"]
+        if key not in alias_map:
+            alias_map[key] = s["nama_skill"]
         return {
             "skill_id": s["skill_id"], "nama_skill": s["nama_skill"],
             "is_new": False, "match_method": "exact",
@@ -390,7 +608,8 @@ def resolve_skill(
     best_key, ratio = fuzzy_match(key, list(candidates.keys()))
     if best_key is not None:
         s = candidates[best_key]
-        alias_map[key] = s["nama_skill"]
+        if key not in alias_map:
+            alias_map[key] = s["nama_skill"]
         return {
             "skill_id": s["skill_id"], "nama_skill": s["nama_skill"],
             "is_new": False, "match_method": "fuzzy",
@@ -398,19 +617,21 @@ def resolve_skill(
         }
 
     # --- baru ---
+    display_name = normalize_display_name(raw_str)
     new_id = max([s["skill_id"] for s in skill_state] + [0]) + 1
     new_skill = {
         "skill_id": new_id,
-        "nama_skill": raw_str,
+        "nama_skill": display_name,
         "jenis_skill": jenis,
         "status": "approved",
         "dibuat_dari": [raw_str],
     }
     skill_state.append(new_skill)
-    alias_map[key] = raw_str
+    if key not in alias_map:
+        alias_map[key] = display_name
 
     return {
-        "skill_id": new_id, "nama_skill": raw_str,
+        "skill_id": new_id, "nama_skill": display_name,
         "is_new": True, "match_method": "new",
         "raw": raw_str, "fuzzy_ratio": None,
     }
@@ -432,29 +653,6 @@ def resolve_pencapaian(
     TIDAK pakai fuzzy match — pencapaian (sertifikasi/kompetisi/proyek)
     biasanya unik (mis. "Hackathon 2023" vs "Hackathon 2024" jangan di-merge).
     """
-    return _resolve_generic(
-        raw_name,
-        pencapaian_state,
-        name_key="nama_pencapaian",
-        id_key="pencapaian_id",
-        alias_map=alias_map,
-        use_fuzzy=False,
-        extra_fields={"jenis": jenis},
-    ) | {"_jenis_filter": jenis}
-
-
-# Catatan: `_resolve_generic` tidak memfilter by `jenis` (karena pencapaian
-# tidak pakai fuzzy lintas jenis). Tapi kita ingin memastikan exact/alias
-# hanya match dalam `jenis` yang sama. Untuk itu, override di bawah.
-
-
-def resolve_pencapaian(
-    raw_name,
-    jenis: str,
-    pencapaian_state: list[dict],
-    alias_map: dict[str, str],
-) -> dict:
-    """Resolve 1 nama pencapaian → pencapaian_id. Auto-insert jika baru."""
     if is_placeholder(raw_name):
         return {
             "pencapaian_id": None, "nama_pencapaian": None, "is_new": False,
@@ -478,26 +676,29 @@ def resolve_pencapaian(
     # --- exact ---
     for p in pencapaian_state:
         if normalize_for_lookup(p["nama_pencapaian"]) == key and p["jenis"] == jenis:
-            alias_map[key] = p["nama_pencapaian"]
+            if key not in alias_map:
+                alias_map[key] = p["nama_pencapaian"]
             return {
                 "pencapaian_id": p["pencapaian_id"], "nama_pencapaian": p["nama_pencapaian"],
                 "is_new": False, "match_method": "exact", "raw": raw_str,
             }
 
     # --- baru ---
+    display_name = normalize_display_name(raw_str)
     new_id = max([p["pencapaian_id"] for p in pencapaian_state] + [0]) + 1
     new_p = {
         "pencapaian_id": new_id,
-        "nama_pencapaian": raw_str,
+        "nama_pencapaian": display_name,
         "jenis": jenis,
         "status": "approved",
         "dibuat_dari": [raw_str],
     }
     pencapaian_state.append(new_p)
-    alias_map[key] = raw_str
+    if key not in alias_map:
+        alias_map[key] = display_name
 
     return {
-        "pencapaian_id": new_id, "nama_pencapaian": raw_str,
+        "pencapaian_id": new_id, "nama_pencapaian": display_name,
         "is_new": True, "match_method": "new", "raw": raw_str,
     }
 

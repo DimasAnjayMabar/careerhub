@@ -15,6 +15,7 @@ Kalau nanti perlu persist, tambahkan log_storage.json terpisah
 
 from collections import Counter
 from datetime import datetime
+import re
 
 # =========================================================
 # STATE LOG (di memori)
@@ -51,6 +52,37 @@ def _freq_skill_per_bidang(responden, bidang_id):
 # TAB 1 — CAREER EXPLORER (read-only)
 # =========================================================
 
+_EXCLUDED_BIDANG_EXACT = {
+    "", "-", "n/a", "na", "none", "null", "nil",
+    "tidak ada", "tidak", "kosong", "belum", "belom", "blm",
+    "fresh graduate", "freshgrad",
+}
+
+_EXCLUDED_BIDANG_PATTERNS = (
+    # belum bekerja / belum berkerja / belum kerja / blm kerja / tidak bekerja / belum/tidak bekerja
+    re.compile(r"\b(?:belum|belom|blm|tidak|tdk)\s+(?:(?:atau|dan)\s+)?(?:(?:tidak|tdk)\s+)?(?:pernah\s+)?(?:ber?kerja|kerja)\b"),
+    # belum mendapat(kan) / dapat / ada / punya pekerjaan (atau kerja/kerjaan)
+    re.compile(r"\b(?:belum|belom|blm|tidak|tdk)\s+(?:me?n?dap[ae]t(?:kan)?|dap[ae]t|dpt|ada|punya|memiliki)\s+(?:pekerjaan|kerja(?:an)?)\b"),
+    # mencari kerja / pencari kerja / cari kerja
+    re.compile(r"\b(?:mencari|cari|pencari)\s+(?:pekerjaan|kerja)\b"),
+    # job seeker / unemployed / not working / not employed / looking for a job / no job
+    re.compile(r"\bjob\s*seekers?\b"),
+    re.compile(r"\b(?:menganggur|nganggur|unemployed|unemployment|not\s+(?:yet\s+)?(?:working|employed))\b"),
+    re.compile(r"\blooking\s+for\s+(?:a\s+)?(?:job|work)\b"),
+    re.compile(r"\bno\s+(?:current\s+)?job\b"),
+)
+
+
+def _is_excluded_bidang(nama_bidang) -> bool:
+    """True jika nama bidang menandakan belum bekerja, pencari kerja, atau placeholder kosong."""
+    raw_clean = re.sub(r"\s+", " ", str(nama_bidang or "").strip().lower())
+    if raw_clean in _EXCLUDED_BIDANG_EXACT:
+        return True
+
+    alpha_clean = re.sub(r"\s+", " ", re.sub(r"[^a-z0-9\s]+", " ", raw_clean)).strip()
+    return any(p.search(alpha_clean) for p in _EXCLUDED_BIDANG_PATTERNS)
+
+
 def get_card_bidang(
     nama_bidang,
     responden,
@@ -62,6 +94,9 @@ def get_card_bidang(
     Kartu ringkas untuk 1 bidang: top hard, top soft, sertifikasi.
     Reuse logika feature1 (tapi tanpa import feature1 agar modul tetap mandiri).
     """
+    if _is_excluded_bidang(nama_bidang):
+        return {"nama_bidang": nama_bidang, "hard": [], "soft": [], "sertifikasi": []}
+
     # cari bidang_id
     bid_id = None
     for b in bidang_state:
@@ -104,12 +139,16 @@ def get_card_bidang(
 
 
 def browse_bidang(responden, skill_state, pencapaian_state, bidang_state):
-    """Semua kartu bidang (untuk render awal tab Explorer)."""
+    """Semua kartu bidang (untuk render awal tab Explorer), tanpa entri belum bekerja."""
+    active_bidang = [
+        b for b in bidang_state
+        if not _is_excluded_bidang(b.get("nama_bidang"))
+    ]
     return {
-        "bidang": [b["nama_bidang"] for b in bidang_state],
+        "bidang": [b["nama_bidang"] for b in active_bidang],
         "cards": [
-            get_card_bidang(b["nama_bidang"], responden, skill_state, pencapaian_state, bidang_state)
-            for b in bidang_state
+            get_card_bidang(b["nama_bidang"], responden, skill_state, pencapaian_state, active_bidang)
+            for b in active_bidang
         ],
     }
 

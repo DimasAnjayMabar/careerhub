@@ -31,6 +31,7 @@ from collections import Counter, defaultdict
 import pandas as pd
 
 import normalizer
+import hashlib
 
 
 # =========================================================
@@ -339,3 +340,203 @@ def ingest_excel(
     df = pd.read_excel(io.BytesIO(file_bytes))
     rows = df.to_dict(orient="records")
     return ingest_sheet(rows, skill_state, pencapaian_state, prodi_state, bidang_state, alias_map)
+
+def _file_hash(file_bytes: bytes) -> str:
+    return hashlib.sha256(file_bytes).hexdigest()
+
+
+def _normalize_for_dedup(val: str) -> str:
+    return re.sub(r"\s+", " ", str(val or "")).strip().lower()
+
+
+def _record_fingerprint(rec: dict) -> tuple:
+    """Canonical fingerprint dari record responden yang sudah dinormalisasi."""
+    return (
+        rec["angkatan"],
+        rec["prodi_id"],
+        rec["bidang_id"],
+        rec["waktu_kerja_pertama_bulan"],
+        rec["status_kesesuaian"],
+        _normalize_for_dedup(rec["saran_mahasiswa"]),
+        tuple(sorted(rec["skill_dibutuhkan_hard"])),
+        tuple(sorted(rec["skill_dibutuhkan_soft"])),
+        tuple(sorted(rec["pencapaian_sertifikasi"])),
+        tuple(sorted(rec["pencapaian_kompetisi"])),
+        tuple(sorted(rec["pencapaian_proyek"])),
+    )
+
+
+def ingest_multiple_excel(
+    files: list[tuple[str, bytes]],
+    skill_state: list[dict],
+    pencapaian_state: list[dict],
+    prodi_state: list[dict],
+    bidang_state: list[dict],
+    alias_map: dict[str, str],
+    deduplicate_within_file: bool = False,
+) -> tuple[list[dict], dict]:
+    """Entry point multi-file: list[(filename, bytes)] → (responden, summary)."""
+    if not files:
+        raise ValueError("Tidak ada file yang dikirim.")
+
+    # 1. Deteksi file duplikat persis (SHA-256) sebelum parsing
+    seen_hashes: dict[str, str] = {}
+    unique_files: list[tuple[int, str, bytes]] = []
+    file_entries: list[dict] = []
+    duplicate_files: list[dict] = []
+
+    for idx, (filename, file_bytes) in enumerate(files):
+        digest = _file_hash(file_bytes)
+        if digest in seen_hashes:
+            origin = seen_hashes[digest]
+            duplicate_files.append({
+                "filename": filename,
+                "duplikat_dari": origin,
+                "alasan": "Isi file identik (SHA-256 sama).",
+            })
+            file_entries.append({
+                "type": "duplicate_file",
+                "detail": {
+                    "filename": filename,
+                    "status": "duplikat_file",
+                    "duplikat_dari": origin,
+                    "jumlah_baris": 0,
+                    "jumlah_diproses": 0,
+                    "jumlah_duplikat": 0,
+                    "jumlah_dilewati": 0,
+                },
+            })
+            print(f"[ingest] file duplikat dilewati — {filename} (sama dengan {origin})")
+            continue
+
+        seen_hashes[digest] = filename
+        unique_files.append((idx, filename, file_bytes))
+        file_entries.append({
+            "type": "unique_file",
+            "index": idx,
+        })
+
+    # 2. Parse semua file unik dulu agar file corrupt gagal sebelum mutasi master
+    parsed_files: dict[int, tuple[str, list[dict]]] = {}
+    for idx, filename, file_bytes in unique_files:
+        try:
+            df = pd.read_excel(io.BytesIO(file_bytes))
+        except Exception as e:
+            raise ValueError(f"Gagal membaca file '{filename}': {e}") from e
+        parsed_files[idx] = (filename, df.to_dict(orient="records"))
+
+    # 3. Normalisasi & deteksi baris duplikat
+    responden: list[dict] = []
+    resolutions_log: list[dict] = []
+    skipped = 0
+    duplicate_rows = 0
+    total_rows = 0
+    errors: list[str] = []
+    duplicates_detail: list[str] = []
+    detail_file: list[dict] = []
+    seen_fingerprints: dict[tuple, tuple[str, int]] = {}
+
+    for entry in file_entries:
+        if entry["type"] == "duplicate_file":
+            detail_file.append(entry["detail"])
+            continue
+
+        filename, rows = parsed_files[entry["index"]]
+        total_rows += len(rows)
+        file_diproses = 0
+        file_duplikat = 0
+        file_dilewati = 0
+        current_file_fingerprints: dict[tuple, tuple[str, int]] = {}
+        matched_sources: set[str] = set()
+
+        for i, row in enumerate(rows, start=1):
+            row_resolutions: list[dict] = []
+            try:
+                rec = ingest_row(
+                    row, skill_state, pencapaian_state, prodi_state, bidang_state,
+                    alias_map, row_resolutions,
+                )
+            except Exception as e:
+                skipped += 1
+                file_dilewati += 1
+                msg = f"{filename} baris {i}: {e}"
+                errors.append(msg)
+                print(f"[ingest] dilewati — {msg}")
+                continue
+
+            fp = _record_fingerprint(rec)
+            if fp in seen_fingerprints:
+                orig_file, orig_row = seen_fingerprints[fp]
+                duplicate_rows += 1
+                file_duplikat += 1
+                matched_sources.add(orig_file)
+                msg = f"{filename} baris {i}: duplikat dari {orig_file} baris {orig_row}"
+                duplicates_detail.append(msg)
+                print(f"[ingest] duplikat dilewati — {msg}")
+                continue
+
+            if deduplicate_within_file:
+                seen_fingerprints[fp] = (filename, i)
+            else:
+                current_file_fingerprints.setdefault(fp, (filename, i))
+
+            responden.append(rec)
+            resolutions_log.extend(row_resolutions)
+            file_diproses += 1
+
+        if not deduplicate_within_file:
+            for fp, origin in current_file_fingerprints.items():
+                seen_fingerprints.setdefault(fp, origin)
+
+        if len(rows) > 0 and file_diproses == 0 and file_duplikat == len(rows):
+            status = "duplikat_konten"
+        elif file_duplikat > 0:
+            status = "sebagian_duplikat"
+        else:
+            status = "ok"
+
+        detail_file.append({
+            "filename": filename,
+            "status": status,
+            "duplikat_dari": ", ".join(sorted(matched_sources)) if matched_sources else None,
+            "jumlah_baris": len(rows),
+            "jumlah_diproses": file_diproses,
+            "jumlah_duplikat": file_duplikat,
+            "jumlah_dilewati": file_dilewati,
+        })
+
+    # Hitung skill_gap sekali pada data gabungan yang sudah bersih dari duplikat
+    derive_skill_gap(responden, threshold=0.5, min_responden=5)
+
+    report = normalizer.build_normalization_report(resolutions_log)
+
+    summary = {
+        "ada_duplikat": bool(duplicate_files or duplicate_rows > 0),
+        "jumlah_file": len(files),
+        "jumlah_file_duplikat": len(duplicate_files),
+        "file_duplikat": duplicate_files,
+        "jumlah_baris": total_rows,
+        "jumlah_diproses": len(responden),
+        "jumlah_duplikat": duplicate_rows,
+        "duplikat_detail": duplicates_detail[:20],
+        "jumlah_dilewati": skipped,
+        "errors": errors[:20],
+        "detail_file": detail_file,
+        "skill_gap_dihitung": sum(1 for r in responden if r.get("skill_gap")),
+        "normalisasi": {
+            "total_resolusi": report["total"],
+            "baru": report["baru"],
+            "alias": report["alias"],
+            "exact": report["exact"],
+            "fuzzy": report["fuzzy"],
+            "kosong": report["kosong"],
+            "detail_baru": report["detail_baru"][:20],
+            "detail_fuzzy": report["detail_fuzzy"][:20],
+        },
+        "total_skill_master": len(skill_state),
+        "total_pencapaian_master": len(pencapaian_state),
+        "total_prodi_master": len(prodi_state),
+        "total_bidang_master": len(bidang_state),
+        "total_alias": len(alias_map),
+    }
+    return responden, summary

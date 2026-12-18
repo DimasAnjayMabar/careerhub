@@ -21,7 +21,7 @@
     <nav class="grid grid-cols-2 gap-4 border-b border-gray-200">
         <!-- Career Explorer -->
         <div class="pb-2 border-b-2 {{ !$isMatcher ? 'border-[#1E3A8A]' : 'border-transparent' }}">
-            <a href="/career-navigation"
+            <a href="/tracer-study-career-navigation"
                 class="block px-4 py-2 text-center rounded-lg font-medium transition
                 {{ !$isMatcher ? 'text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
                 Career Explorer
@@ -30,7 +30,7 @@
 
         <!-- Career Matcher -->
         <div class="pb-2 border-b-2 {{ $isMatcher ? 'border-[#1E3A8A]' : 'border-transparent' }}">
-            <a href="/career-navigation/matcher"
+            <a href="/tracer-study-career-navigation/matcher"
                 class="block px-4 py-2 text-center rounded-lg font-medium transition
                 {{ $isMatcher ? 'text-[#1E3A8A]' : 'text-gray-700 hover:bg-[#2B72D6]/10 hover:text-[#2B72D6]' }}">
                 Ayo Navigasi Karirmu 🚀

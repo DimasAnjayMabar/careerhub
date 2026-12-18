@@ -11,7 +11,7 @@
         </div>
 
         <!-- Form Career Matcher -->
-        <form method="POST" action="/career-navigation/match" class="pb-2">
+        <form method="POST" action="/tracer-study-career-navigation/match" class="pb-2">
             @csrf
             <div class="w-full bg-white border border-gray-200 rounded-xl p-6" data-picker-container>
                 <div class="flex items-center gap-2.5 mb-6">

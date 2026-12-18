@@ -64,4 +64,22 @@ class SkillApi
             ->post('/ingest')
             ->throw()->json();
     }
+
+    /**
+     * @param  array<int, UploadedFile>  $files
+     */
+    public function ingestMany(array $files): array
+    {
+        $request = Http::baseUrl(config('services.python.url'))->timeout(120);
+
+        foreach ($files as $file) {
+            $request = $request->attach(
+                'files',
+                file_get_contents($file->getRealPath()),
+                $file->getClientOriginalName()
+            );
+        }
+
+        return $request->post('/ingest')->throw()->json();
+    }
 }
