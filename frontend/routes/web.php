@@ -23,7 +23,7 @@ Route::get('/tracer-study/waktu-tunggu', [ControllerFitur2::class, 'waktuTunggu'
 Route::get('/', [ControllerFitur3::class, 'dashboard']);
 
 // Fitur 4
-Route::get('/tracer-study-career-navigation/{tab?}', [ControllerFitur4::class, 'careerNavigation'])->where('tab', 'matcher');;
+Route::get('/tracer-study-career-navigation/{tab?}', [ControllerFitur4::class, 'careerNavigation'])->where('tab', 'match');;
 Route::post('/tracer-study-career-navigation/match', [ControllerFitur4::class, 'match']);
 
 // Upload
