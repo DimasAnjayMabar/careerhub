@@ -228,13 +228,105 @@
         </div>
 
     
+        
         <!-- Tabel Kesesuaian Pekerjaan dengan Prodi -->
         <div class="w-full bg-white rounded-xl p-4 mb-10 border border-gray-200/60 shadow-xs">
-            <h3 class=" text-[#0F294A] text-lg font-medium">Kesesuaian Pekerjaan Dengan Prodi</h3>
-            <p class="mt-2 mb-6 text-sm text-gray-400">Tabel daftar kesesuaian pekerjaan dengan prodi</p>
+            <!-- Header Judul dan Tombol Filter -->
+            <div class="flex items-center justify-between">
+                <h3 class="text-[#0F294A] text-lg font-medium">Kesesuaian Pekerjaan Dengan Prodi</h3>
+
+                <!-- Tombol Filter -->
+                <div class="relative mr-2">
+                    <button id="sortButton" type="button" title="Filter dan urutkan data"
+                        class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-600 text-sm font-medium
+                            hover:bg-blue-50 hover:text-[#1E3A8A] hover:border-blue-200 transition cursor-pointer">
+
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
+                        </svg>
+
+                        <span class="mr-2">Filter</span>
+
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor"stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+
+                    </button>
+
+
+                    <!-- Dropdown Menu -->
+                    <div id="sortMenu" class="hidden absolute right-0 top-full mt-2 w-64 bg-white rounded-lg border border-gray-200 shadow-lg z-30 py-2">
+
+                        <p class="px-4 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                            Urutkan berdasarkan
+                        </p>
+
+                        <!-- Abjad A-Z -->
+                        <button type="button" data-sort="prodi-asc" 
+                            class="sort-option w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-blue-50 hover:text-[#1E3A8A] transition cursor-pointer">
+
+                            <!-- Icon A-Z -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-a-z preview-icon">
+                                <path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M20 8h-5"/><path d="M15 10V6.5a2.5 2.5 0 0 1 5 0V10"/><path d="M15 14h5l-5 6h5"/>
+                            </svg>
+
+                            <span class="ml-2">Alfabet (A - Z)</span>
+                        </button>
+
+
+                        <!-- Abjad Z-A -->
+                        <button type="button" data-sort="prodi-desc" 
+                            class="sort-option w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-blue-50 hover:text-[#1E3A8A] transition cursor-pointer">
+
+                            <!-- Icon Z-A -->
+                           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-z-a preview-icon">
+                                <path d="m3 16 4 4 4-4"/><path d="M7 4v16"/><path d="M15 4h5l-5 6h5"/><path d="M15 20v-3.5a2.5 2.5 0 0 1 5 0V20"/><path d="M20 18h-5"/>
+                            </svg>
+
+                            <span class="ml-2">Alfabet (Z - A)</span>
+                        </button>
+
+
+                        <!-- Divider -->
+                        <div class="border-t border-gray-100 my-1"></div>
+
+
+                        <!-- Jumlah Terkecil-Terbesar -->
+                        <button type="button" data-sort="jumlah-asc"
+                            class="sort-option w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-blue-50 hover:text-[#1E3A8A] transition cursor-pointer">
+
+                            <!-- Icon 0-1 -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-0-1 preview-icon">
+                                <path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><rect x="15" y="4" width="4" height="6" ry="2"/><path d="M17 20v-6h-2"/><path d="M15 20h4"/>
+                            </svg>
+
+                            <span class="ml-2">Jumlah (Terkecil - Terbesar)</span>
+                        </button>
+
+
+                        <!-- Jumlah Terbesar-Terkecil -->
+                        <button type="button" data-sort="jumlah-desc"
+                            class="sort-option w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-blue-50 hover:text-[#1E3A8A] transition cursor-pointer">
+
+                            <!-- Icon 1-0 -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-1-0 preview-icon">
+                                <path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M17 10V4h-2"/><path d="M15 10h4"/><rect x="15" y="14" width="4" height="6" ry="2"/>
+                            </svg>
+
+                            <span class="ml-2">Jumlah (Terbesar - Terkecil)</span>
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+
+            <p class="mt-1 mb-6 text-sm text-gray-400">
+                Tabel daftar kesesuaian pekerjaan dengan prodi
+            </p>
 
             <!-- Tabel -->
             <div class="mb-2 overflow-x-auto rounded-lg border border-gray-200 ml-2 mr-2">
+
                 <table class="min-w-full text-sm">
                     <thead class="bg-[#1E3A8A] text-left text-white">
                         <tr>
@@ -245,9 +337,19 @@
                         </tr>
                     </thead>
 
-                    <tbody class="divide-y divide-gray-200">
+                    <tbody id="kesesuaianTbody" class="divide-y divide-gray-200">
                         @forelse ($kesesuaianProdi as $row)
-                            <tr class="hover:bg-[#2B72D6]/5 transition">
+
+                            @php
+                                $jumlah =
+                                    ($row['sesuai'] ?? 0) +
+                                    ($row['sebagian sesuai'] ?? 0) +
+                                    ($row['tidak sesuai'] ?? 0);
+                            @endphp
+
+                            <tr data-sortable data-prodi="{{ $row['prodi'] }}" data-jumlah="{{ $jumlah }}"
+                                class="hover:bg-[#2B72D6]/5 transition">
+
                                 <td class="px-4 py-3 font-medium text-[#0F294A]">
                                     {{ $row['prodi'] }}
                                 </td>
@@ -264,6 +366,7 @@
                                     {{ $row['tidak sesuai'] ?? 0 }}
                                 </td>
                             </tr>
+
                         @empty
                             <tr>
                                 <td colspan="4"
@@ -272,10 +375,155 @@
                                 </td>
                             </tr>
                         @endforelse
+
                     </tbody>
+
                 </table>
             </div>
-        </div>  
+        </div>
+
+
+        <!-- JavaScript Filter dan Sorting -->
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const sortButton = document.getElementById('sortButton');
+            const sortMenu = document.getElementById('sortMenu');
+            const sortChevron = document.getElementById('sortChevron');
+            const tbody = document.getElementById('kesesuaianTbody');
+
+            const sortOptions = document.querySelectorAll('.sort-option');
+
+            if (!sortButton || !sortMenu || !tbody) return;
+            // Membuka dan menutup dropdown
+            function toggleDropdown(show) {
+
+                sortMenu.classList.toggle('hidden', !show);
+                sortButton.setAttribute('aria-expanded', show);
+                sortChevron.classList.toggle('rotate-180', show);
+            }
+
+            // Klik tombol Filter
+            sortButton.addEventListener('click', function (event) {
+                event.stopPropagation();
+                const isOpen = !sortMenu.classList.contains('hidden');
+                toggleDropdown(!isOpen);
+            });
+
+            // Tutup dropdown ketika klik di luar
+            document.addEventListener('click', function (event) {
+                if (
+                    !sortButton.contains(event.target) &&
+                    !sortMenu.contains(event.target)
+                ) {
+                    toggleDropdown(false);
+                }
+            });
+
+            // Pengurutan tabel
+            function sortRows(sortType) {
+
+                const rows = Array.from(
+                    tbody.querySelectorAll('tr[data-sortable]')
+                );
+
+                rows.sort((a, b) => {
+
+                    // Sort berdasarkan nama prodi
+                    if (sortType.startsWith('prodi')) {
+
+                        const prodiA = a.dataset.prodi;
+                        const prodiB = b.dataset.prodi;
+
+                        return sortType === 'prodi-asc'
+                            ? prodiA.localeCompare(prodiB, 'id', {
+                                sensitivity: 'base',
+                                numeric: true
+                            })
+                            : prodiB.localeCompare(prodiA, 'id', {
+                                sensitivity: 'base',
+                                numeric: true
+                            });
+                    }
+
+                    // Sort berdasar total jumlah
+                    const jumlahA = Number(a.dataset.jumlah);
+                    const jumlahB = Number(b.dataset.jumlah);
+
+                    // Jika jumlah sama, urutkan dari A-Z
+                    if (jumlahA === jumlahB) {
+                        return a.dataset.prodi.localeCompare(
+                            b.dataset.prodi,
+                            'id',
+                            { sensitivity: 'base' }
+                        );
+                    }
+                    return sortType === 'jumlah-asc'
+                        ? jumlahA - jumlahB
+                        : jumlahB - jumlahA;
+                });
+
+                // Tampilkan kembali baris sesuai urutan baru
+                rows.forEach(row => {
+                    tbody.appendChild(row);
+                });
+            }
+
+            // Event klik setiap pilihan sorting
+            sortOptions.forEach(button => {
+
+                button.addEventListener('click', function () {
+                    const sortType = this.dataset.sort;
+
+                    // Jalankan sorting
+                    sortRows(sortType);
+
+                    // Reset tampilan pilihan sebelumnya
+                    sortOptions.forEach(option => {
+
+                        option.classList.remove(
+                            'bg-blue-50',
+                            'text-[#1E3A8A]',
+                            'font-semibold'
+                        );
+
+                        option.setAttribute('aria-pressed', 'false');
+                    });
+
+                    // Pilihan aktif
+                    this.classList.add(
+                        'bg-blue-50',
+                        'text-[#1E3A8A]',
+                        'font-semibold'
+                    );
+
+                    this.setAttribute('aria-pressed', 'true');
+
+                    // Tutup dropdown
+                    toggleDropdown(false);
+                });
+            });
+
+            // DEFAULT Abjad A-Z
+            sortRows('prodi-asc');
+
+            // A-Z pilihan aktif
+            const defaultOption = document.querySelector(
+                '.sort-option[data-sort="prodi-asc"]'
+            );
+
+            if (defaultOption) {
+
+                defaultOption.classList.add(
+                    'bg-blue-50',
+                    'text-[#1E3A8A]',
+                    'font-semibold'
+                );
+                defaultOption.setAttribute('aria-pressed', 'true');
+            }
+
+        });
+        </script>
 
 
         <!-- JS -->
