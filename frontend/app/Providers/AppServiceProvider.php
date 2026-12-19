@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,8 +21,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if (str_contains(request()->getHost(), 'hf.space')) {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
+        Http::globalOptions([
+            'connect_timeout' => 120,
+            'timeout'         => 240,
+        ]);
+
+        if (!app()->runningInConsole()) {
+            $host = request()->getHost();
+            if (str_contains($host, 'reverhost.com') || str_contains($host, 'hf.space')) {
+                URL::forceScheme('https');
+            }
         }
     }
 }

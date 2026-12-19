@@ -35,16 +35,120 @@ import feature3
 import feature4
 import normalizer
 import upload
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+from dotenv import load_dotenv
 
 
 # =========================================================
-# PATH
+# PATH & STORAGE CONFIG (S3 if env complete, local if empty)
 # =========================================================
 
-BASE_DIR = os.path.dirname(__file__)
-MASTER_FILE = os.path.join(BASE_DIR, "master_storage.json")
-DATA_FILE = os.path.join(BASE_DIR, "data_storage.json")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, ".env"))
 
+MASTER_KEY = "master_storage.json"
+DATA_KEY = "data_storage.json"
+MASTER_FILE = os.path.join(BASE_DIR, MASTER_KEY)
+DATA_FILE = os.path.join(BASE_DIR, DATA_KEY)
+
+S3_ENDPOINT = os.getenv("ENDPOINT", "").strip().rstrip("/")
+S3_REGION = os.getenv("REGION", "").strip() or "us-east-1"
+S3_BUCKET = os.getenv("BUCKET", "").strip()
+S3_ACCESS_KEY = os.getenv("ACCESS_KEY_ID", "").strip()
+S3_SECRET_KEY = os.getenv("SECRET_ACCESS_KEY", "").strip()
+
+_s3_required = {
+    "ENDPOINT": S3_ENDPOINT,
+    "BUCKET": S3_BUCKET,
+    "ACCESS_KEY_ID": S3_ACCESS_KEY,
+    "SECRET_ACCESS_KEY": S3_SECRET_KEY,
+}
+S3_MISSING_ENV = [k for k, v in _s3_required.items() if not v]
+
+if not S3_MISSING_ENV:
+    S3_CLIENT = boto3.client(
+        "s3",
+        endpoint_url=S3_ENDPOINT,
+        region_name=S3_REGION,
+        aws_access_key_id=S3_ACCESS_KEY,
+        aws_secret_access_key=S3_SECRET_KEY,
+        config=Config(
+            signature_version="s3v4",
+            s3={"addressing_style": "path"},
+            request_checksum_calculation="when_required",
+            response_checksum_validation="when_required",
+        ),
+    )
+    print(f"[storage] S3 aktif (bucket: {S3_BUCKET}) + fallback lokal: {BASE_DIR}")
+else:
+    S3_CLIENT = None
+    if any(_s3_required.values()):
+        print(
+            f"[storage] WARNING env S3 belum lengkap ({', '.join(S3_MISSING_ENV)}) "
+            f"— pakai fallback lokal: {BASE_DIR}"
+        )
+    else:
+        print(f"[storage] mode lokal aktif: {BASE_DIR}")
+
+
+def _read_json(key: str, local_path: str) -> tuple[Optional[dict], str]:
+    """Coba baca dari S3 dulu; jika belum ada atau error, fallback ke lokal."""
+    if S3_CLIENT is not None:
+        try:
+            resp = S3_CLIENT.get_object(Bucket=S3_BUCKET, Key=key)
+            return json.loads(resp["Body"].read().decode("utf-8")), "s3"
+        except ClientError as e:
+            code = str(e.response.get("Error", {}).get("Code", ""))
+            if code in ("NoSuchKey", "404", "NotFound"):
+                print(f"[storage] {key} belum ada di S3 — cek fallback lokal")
+            else:
+                print(f"[storage] gagal baca {key} dari S3 ({e}) — fallback ke lokal")
+        except Exception as e:
+            print(f"[storage] error baca {key} dari S3 ({e}) — fallback ke lokal")
+
+    if not os.path.exists(local_path):
+        return None, "none"
+    with open(local_path, "r", encoding="utf-8") as f:
+        return json.load(f), "local"
+
+
+def _write_json(key: str, local_path: str, payload: dict) -> dict:
+    """Selalu simpan ke lokal sebagai fallback, lalu upload ke S3 jika aktif."""
+    raw = json.dumps(payload, indent=2, ensure_ascii=False)
+    result = {"local": False, "s3": False, "s3_error": None}
+
+    # 1. Tulis ke path lama (BASE_DIR) sebagai fallback
+    try:
+        os.makedirs(os.path.dirname(local_path), exist_ok=True)
+        with open(local_path, "w", encoding="utf-8") as f:
+            f.write(raw)
+        result["local"] = True
+    except Exception as e:
+        print(f"[storage] gagal simpan fallback lokal {local_path}: {e}")
+
+    # 2. Tulis ke S3 sebagai penyimpanan utama yang persisten
+    if S3_CLIENT is not None:
+        try:
+            S3_CLIENT.put_object(
+                Bucket=S3_BUCKET,
+                Key=key,
+                Body=raw.encode("utf-8"),
+                ContentType="application/json; charset=utf-8",
+            )
+            result["s3"] = True
+        except Exception as e:
+            result["s3_error"] = str(e)
+            print(
+                f"[storage] WARNING gagal upload {key} ke S3: {e} "
+                "(data sementara hanya ada di disk lokal!)"
+            )
+
+    if not result["local"] and not result["s3"]:
+        raise RuntimeError(f"Gagal menyimpan {key} ke lokal maupun S3.")
+
+    return result
 
 # =========================================================
 # STATE GLOBAL (kosong di awal — terisi dari master_storage.json / upload)
@@ -127,62 +231,54 @@ def _normalize_existing_master() -> bool:
     return changed
 
 def _load_master() -> None:
-    """
-    Load master dari master_storage.json.
-    Jika belum ada, mulai kosong (master akan terisi saat upload pertama).
-    """
     global PRODI, BIDANG, SKILL, PENCAPAIAN, ALIAS
 
-    if not os.path.exists(MASTER_FILE):
-        print("[master] belum ada — mulai kosong (akan terisi saat upload)")
-        ALIAS = dict(normalizer.DEFAULT_ALIAS)
-        return
-
     try:
-        with open(MASTER_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
+        data, source = _read_json(MASTER_KEY, MASTER_FILE)
+        if data is None:
+            print("[master] belum ada di S3 maupun lokal — mulai kosong")
+            ALIAS = dict(normalizer.DEFAULT_ALIAS)
+            return
+
         PRODI = data.get("prodi", [])
         BIDANG = data.get("bidang", [])
         SKILL = data.get("skill", [])
         PENCAPAIAN = data.get("pencapaian", [])
         ALIAS = data.get("alias") or dict(normalizer.DEFAULT_ALIAS)
         print(
-            f"[master] dimuat: {len(SKILL)} skill, {len(PENCAPAIAN)} pencapaian, "
+            f"[master] dimuat dari {source}: {len(SKILL)} skill, {len(PENCAPAIAN)} pencapaian, "
             f"{len(ALIAS)} alias, {len(PRODI)} prodi, {len(BIDANG)} bidang"
         )
-        if _normalize_existing_master():
+        # Hindari fallback lokal menimpa data S3 yang lebih baru saat gangguan sementara
+        if _normalize_existing_master() and (source == "s3" or S3_CLIENT is None):
             _save_master()
     except Exception as e:
         print(f"[master] gagal load: {e} — mulai kosong")
         ALIAS = dict(normalizer.DEFAULT_ALIAS)
 
 
-def _save_master() -> None:
-    """Simpan master ke master_storage.json (overwrite)."""
-    with open(MASTER_FILE, "w", encoding="utf-8") as f:
-        json.dump(
-            {
-                "prodi": PRODI,
-                "bidang": BIDANG,
-                "skill": SKILL,
-                "pencapaian": PENCAPAIAN,
-                "alias": ALIAS,
-                "meta": {
-                    "total_skill": len(SKILL),
-                    "total_pencapaian": len(PENCAPAIAN),
-                    "total_alias": len(ALIAS),
-                    "total_prodi": len(PRODI),
-                    "total_bidang": len(BIDANG),
-                },
-            },
-            f,
-            indent=2,
-            ensure_ascii=False,
-        )
+def _save_master() -> dict:
+    payload = {
+        "prodi": PRODI,
+        "bidang": BIDANG,
+        "skill": SKILL,
+        "pencapaian": PENCAPAIAN,
+        "alias": ALIAS,
+        "meta": {
+            "total_skill": len(SKILL),
+            "total_pencapaian": len(PENCAPAIAN),
+            "total_alias": len(ALIAS),
+            "total_prodi": len(PRODI),
+            "total_bidang": len(BIDANG),
+        },
+    }
+    res = _write_json(MASTER_KEY, MASTER_FILE, payload)
     print(
-        f"[master] tersimpan: {len(SKILL)} skill, {len(PENCAPAIAN)} pencapaian, "
+        f"[master] tersimpan (local={res['local']}, s3={res['s3']}): "
+        f"{len(SKILL)} skill, {len(PENCAPAIAN)} pencapaian, "
         f"{len(ALIAS)} alias, {len(PRODI)} prodi, {len(BIDANG)} bidang"
     )
+    return res
 
 
 # =========================================================
@@ -190,26 +286,25 @@ def _save_master() -> None:
 # =========================================================
 
 def _load_data() -> None:
-    """Load RESPONDEN dari data_storage.json (jika ada)."""
     global RESPONDEN
-    if not os.path.exists(DATA_FILE):
-        print("[data] belum ada — mulai kosong")
-        return
     try:
-        with open(DATA_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
+        data, source = _read_json(DATA_KEY, DATA_FILE)
+        if data is None:
+            print("[data] belum ada di S3 maupun lokal — mulai kosong")
+            return
         RESPONDEN = data.get("responden", [])
-        print(f"[data] {len(RESPONDEN)} responden dimuat")
+        print(f"[data] {len(RESPONDEN)} responden dimuat dari {source}")
     except Exception as e:
         print(f"[data] gagal: {e}")
 
 
-def _save_data() -> None:
-    """Simpan RESPONDEN ke data_storage.json (overwrite)."""
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump({"responden": RESPONDEN}, f, indent=2, ensure_ascii=False)
-    print(f"[data] {len(RESPONDEN)} responden tersimpan")
-
+def _save_data() -> dict:
+    res = _write_json(DATA_KEY, DATA_FILE, {"responden": RESPONDEN})
+    print(
+        f"[data] {len(RESPONDEN)} responden tersimpan "
+        f"(local={res['local']}, s3={res['s3']})"
+    )
+    return res
 
 # =========================================================
 # PAYLOAD BUILDER (featureN + meta)
@@ -285,6 +380,8 @@ app.add_middleware(
 @app.get("/status")
 def status():
     return {
+        "storage_mode": "s3_with_local_fallback" if S3_CLIENT is not None else "local_only",
+        "s3_missing_env": S3_MISSING_ENV if S3_CLIENT is None and any(_s3_required.values()) else [],
         "ada_data": len(RESPONDEN) > 0,
         "jumlah_responden": len(RESPONDEN),
         "jumlah_skill_master": len(SKILL),
