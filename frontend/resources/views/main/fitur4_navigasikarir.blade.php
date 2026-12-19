@@ -197,7 +197,7 @@
 
                 <!-- Tombol -->
                 <button type="submit"
-                    class="bg-[#febb3d] hover:bg-[#E5A52F] text-white px-5 py-3 rounded-lg font-medium transition">
+                    class="bg-[#febb3d] hover:bg-[#E5A52F] text-white px-5 py-3 rounded-lg font-medium transition cursor-pointer">
                     Cari Rekomendasi Karier 🚀
                 </button>
 

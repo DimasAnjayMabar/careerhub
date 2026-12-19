@@ -60,7 +60,7 @@ class ControllerFitur4 extends Controller
             $matchError = 'Backend Python mengembalikan error.';
         }
 
-        return redirect('/career-navigation/matcher')
+        return redirect('/tracer-study-career-navigation/matcher')
             ->with('career_match_result', [
                 'hasil'          => $hasil['hasil'] ?? [],
                 'matchError'     => $matchError,
