@@ -9,8 +9,18 @@
         @php
             $prodiList = array_keys($matrix);
 
+            // gabungkan bidangList + kunci bidang di matrix (mis. "Tidak diketahui")
+            // supaya total tabel selalu akurat tanpa mengubah dropdown tab lain
+            $bidangDiMatrix = collect($matrix)
+                ->flatMap(fn ($row) => is_array($row) ? array_keys($row) : [])
+                ->unique();
+            $semuaBidangMatrix = collect($bidangList)
+                ->merge($bidangDiMatrix)
+                ->unique()
+                ->values();
+
             // satu baris per bidang, buang bidang yang tidak punya alumni, urutkan dari terbanyak
-            $baris = collect($bidangList)
+            $baris = $semuaBidangMatrix
                 ->map(function ($b) use ($matrix, $prodiList) {
                     $sel = [];
                     foreach ($prodiList as $p) {
@@ -26,6 +36,14 @@
             foreach ($prodiList as $p) {
                 $totalKolom[$p] = $baris->sum(fn ($r) => $r['sel'][$p]);
             }
+
+            $totalMatrix = array_sum($totalKolom);
+            $adaKesesuaian = is_array($kesesuaian ?? null)
+                && array_key_exists('true', $kesesuaian)
+                && array_key_exists('false', $kesesuaian);
+            $kTrue = $adaKesesuaian ? (int) $kesesuaian['true'] : 0;
+            $kFalse = $adaKesesuaian ? (int) $kesesuaian['false'] : 0;
+            $dikecualikan = $adaKesesuaian ? max(0, $totalMatrix - ($kTrue + $kFalse)) : 0;
         @endphp
 
         <!-- Informasi -->
@@ -37,8 +55,27 @@
                 <span class="text-xs text-gray-600 ml-2">
                     Kolom = Prodi</span>
             </div>
-            <p class="mt-2 text-xs text-gray-600 mb-10 ml-2">
+            <p class="mt-2 text-xs text-gray-600 ml-2">
                 Angka = Jumlah alumni dari prodi tersebut yang bekerja di bidang itu</p>
+
+            @if ($adaKesesuaian)
+                <div class="mt-4 ml-2 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm font-semibold">
+                    <span class="text-green-700">True = {{ number_format($kTrue) }}</span>
+                    <span class="text-red-600">False = {{ number_format($kFalse) }}</span>
+                    @if ($dikecualikan > 0)
+                        <span class="text-xs font-normal text-gray-500">
+                            (Dikecualikan: {{ number_format($dikecualikan) }})
+                        </span>
+                    @endif
+                </div>
+                <p class="mt-1.5 ml-2 mb-6 text-xs text-gray-500">
+                    Bidang pekerjaan cocok dengan prodi = True. Tidak cocok = False
+                </p>
+            @else
+                <p class="mt-3 ml-2 mb-6 text-xs text-amber-600">
+                    Data kesesuaian belum dikirim oleh backend.
+                </p>
+            @endif
 
             <!-- tabel -->
             <div class="overflow-x-auto rounded-lg bg-white border border-gray-200 mb-2 mr-2 ml-2 shadow-xs">
@@ -83,14 +120,12 @@
                                 <td class="px-4 py-3 text-center">{{ $totalKolom[$p] }}</td>
                             @endforeach
                             <td class="px-4 py-3 text-center text-[#1E3A8A] sticky right-0 z-10 bg-gray-100 border-l border-gray-200">
-                                {{ array_sum($totalKolom) }}
+                                {{ $totalMatrix }}
                             </td>
                         </tr>
                     </tfoot>
                 </table>
             </div>
         </div>
-        
-
     @endif
 @endsection

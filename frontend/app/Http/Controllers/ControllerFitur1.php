@@ -33,6 +33,7 @@ class ControllerFitur1 extends Controller
             'adaData'    => $payload['meta']['ada_data'] ?? false,
             'matrix'     => $payload['matrix'] ?? [],
             'bidangList' => $this->semuaBidang($payload),
+            'kesesuaian' => $payload['kesesuaian'] ?? null,
         ]);
     }
 

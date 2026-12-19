@@ -23,7 +23,42 @@ Schema responden (denormalized, tanpa responden_id):
 }
 """
 
+import re
 from collections import Counter, defaultdict
+
+
+# =========================================================
+# KONSTANTA KLASIFIKASI KESESUAIAN
+# =========================================================
+
+_EXCLUDED_BIDANG_EXACT = {
+    "",
+    "-",
+    "belum bekerja",
+    "tidak bekerja",
+    "tidak ada",
+    "none",
+    "n/a",
+    "na",
+    "tidak diketahui",
+    "fresh graduate",
+    "unemployed",
+}
+
+_EXCLUDED_BIDANG_PATTERNS = (
+    "belum bekerja",
+    "belum kerja",
+    "tidak bekerja",
+    "mencari kerja",
+    "mencari pekerjaan",
+    "belum dapat kerja",
+    "belum mendapat kerja",
+    "belum mendapatkan pekerjaan",
+    "melanjutkan studi",
+    "studi lanjut",
+)
+
+_VALID_STATUS = {"sesuai", "sebagian sesuai", "tidak sesuai"}
 
 
 # =========================================================
@@ -44,6 +79,19 @@ def _prodi_map(prodi_state: list[dict]) -> dict[int, str]:
 
 def _bidang_map(bidang_state: list[dict]) -> dict[int, str]:
     return {b["bidang_id"]: b["nama_bidang"] for b in bidang_state}
+
+
+def _norm(value) -> str:
+    if value is None:
+        return ""
+    return re.sub(r"\s+", " ", str(value).strip().lower())
+
+
+def _is_excluded_bidang(bidang: str) -> bool:
+    label = _norm(bidang)
+    if label in _EXCLUDED_BIDANG_EXACT:
+        return True
+    return any(p in label for p in _EXCLUDED_BIDANG_PATTERNS)
 
 
 # =========================================================
@@ -146,6 +194,84 @@ def matriks_prodi_bidang(
     return {p: dict(row) for p, row in matrix.items()}
 
 
+def kesesuaian_dari_matrix(
+    matrix: dict[str, dict[str, int]],
+    responden: list[dict],
+    prodi_state: list[dict],
+    bidang_state: list[dict],
+    partial_mode: str = "neutral",  # "neutral" | "strict" | "inclusive"
+) -> dict[str, int]:
+    """
+    Klasifikasi otomatis tiap sel (Prodi, Bidang) dari matrix via cell_consensus.
+    "Belum Bekerja" tetap tampil di matrix, namun dikecualikan dari perhitungan ini.
+    Menggunakan total `observed` per sel agar seluruh responden dalam sel yang
+    sudah dinilai tetap terhitung penuh (bobot 0.5 hanya untuk menentukan True/False).
+
+    Return strictly: {"true": int, "false": int}.
+    """
+    if partial_mode not in ("neutral", "strict", "inclusive"):
+        raise ValueError(f"partial_mode tidak dikenal: {partial_mode}")
+
+    clean_matrix: dict[str, dict[str, int]] = {}
+    for prodi, bidang_counts in matrix.items():
+        if _norm(prodi) in ("", "tidak diketahui"):
+            continue
+        filtered = {
+            bidang: count
+            for bidang, count in bidang_counts.items()
+            if count > 0
+            and _norm(bidang) not in ("", "tidak diketahui")
+            and not _is_excluded_bidang(bidang)
+        }
+        if filtered:
+            clean_matrix[prodi] = filtered
+
+    prodi_map = _prodi_map(prodi_state)
+    bidang_map = _bidang_map(bidang_state)
+    cell_statuses: dict[tuple[str, str], list[str]] = defaultdict(list)
+
+    for r in responden:
+        prodi = prodi_map.get(r.get("prodi_id"))
+        bidang = bidang_map.get(r.get("bidang_id"))
+        if (
+            not prodi
+            or not bidang
+            or _norm(prodi) in ("", "tidak diketahui")
+            or _is_excluded_bidang(bidang)
+        ):
+            continue
+        status = _norm(r.get("status_kesesuaian"))
+        if status in _VALID_STATUS:
+            cell_statuses[(prodi, bidang)].append(status)
+
+    true_count = 0
+    false_count = 0
+
+    for prodi, row in clean_matrix.items():
+        for bidang, observed in row.items():
+            statuses = cell_statuses.get((prodi, bidang), [])
+            if not statuses:
+                continue
+
+            sesuai = sum(1 for s in statuses if s == "sesuai")
+            sebagian = sum(1 for s in statuses if s == "sebagian sesuai")
+            tidak = sum(1 for s in statuses if s == "tidak sesuai")
+
+            if partial_mode == "neutral":
+                is_true = sesuai > tidak
+            elif partial_mode == "strict":
+                is_true = sesuai > (sebagian + tidak)
+            else:  # "inclusive"
+                is_true = (sesuai + sebagian) > tidak
+
+            if is_true:
+                true_count += observed
+            else:
+                false_count += observed
+
+    return {"true": true_count, "false": false_count}
+
+
 # =========================================================
 # ENTRY POINT UNTUK SSE / REST
 # =========================================================
@@ -163,9 +289,17 @@ def get_all(
 
     ⚠️ `meta` TIDAK diisi di sini — diisi oleh main.py (meta_block).
     """
+    matrix = matriks_prodi_bidang(responden, prodi_state, bidang_state)
     return {
-        "hard":   top_hard_skills_per_bidang(responden, skill_state, bidang_state, top_n),
-        "soft":   top_soft_skills_per_bidang(responden, skill_state, bidang_state, top_n),
-        "sert":   sertifikasi_per_bidang(responden, pencapaian_state, bidang_state, 3),
-        "matrix": matriks_prodi_bidang(responden, prodi_state, bidang_state),
+        "hard":       top_hard_skills_per_bidang(responden, skill_state, bidang_state, top_n),
+        "soft":       top_soft_skills_per_bidang(responden, skill_state, bidang_state, top_n),
+        "sert":       sertifikasi_per_bidang(responden, pencapaian_state, bidang_state, 3),
+        "matrix":     matrix,
+        "kesesuaian": kesesuaian_dari_matrix(
+            matrix,
+            responden,
+            prodi_state,
+            bidang_state,
+            partial_mode="neutral",
+        ),
     }
