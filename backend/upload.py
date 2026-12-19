@@ -261,11 +261,11 @@ def ingest_row(
     resolutions_log.append(bidang_res)
     if bidang_res["bidang_id"] is None:
         raise ValueError("Bidang kosong / tidak valid")
-
+    
     # --- hard skill ---
     hard_ids: list[int] = []
-    for name in split_multi_value(_pick(row, COLUMN_ALIASES["hard_skill"])):
-        res = normalizer.resolve_skill(name, "hard", skill_state, alias_map)
+    for raw_item in split_multi_value(_pick(row, COLUMN_ALIASES["hard_skill"])):
+        res = normalizer.resolve_skill(raw_item, "hard", skill_state, alias_map)
         resolutions_log.append(res)
         if res["skill_id"] and res["skill_id"] not in hard_ids:
             hard_ids.append(res["skill_id"])

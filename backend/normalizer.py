@@ -6,7 +6,7 @@ Filosofi:
 - TIDAK ADA konsep "pending". Semua entitas baru otomatis jadi master (approved).
 - Normalisasi berlapis:
     1. Case & whitespace (lowercase, trim, collapse space)
-    2. Alias manual (teamwork → kerja tim, py → python, si → sistem informasi, ...)
+    2. Override skill / Alias manual (teamwork → kerja tim, py → python, si → sistem informasi, ...)
     3. Fuzzy match ke master (ratio ≥ 0.9) → merge otomatis
     4. Tidak match → buat entitas BARU (approved, display name dirapikan) + tambah ke master + alias
 - Semua otomatis, tanpa review manual.
@@ -170,6 +170,19 @@ DEFAULT_ALIAS: dict[str, str] = {
     "hackathon": "hackathon nasional",
 }
 
+# Override khusus resolve_skill() agar TIDAK menimpa alias_map bersama
+# (contoh: "ui/ux" tetap jadi "ui/ux & product design" untuk bidang).
+_SKILL_ALIAS_OVERRIDE: dict[str, str] = {
+    "ui/ux": "ui/ux",
+    "ui ux": "ui/ux",
+    "ui": "ui/ux",
+    "ux": "ui/ux",
+}
+
+# Skill yang kurung-nya BAGIAN dari identitas (jangan di-strip ke base_key).
+# "IMK (UI/UX)" adalah skill tersendiri, berbeda dari "IMK" maupun "UI/UX".
+_KEEP_PARENTHETICAL_SKILLS: set[str] = {"imk (ui/ux)", "imk (ui ux)"}
+
 # Placeholder kosong → dianggap tidak ada nilai.
 PLACEHOLDER_EMPTY = {"", "-", "n/a", "na", "none", "tidak ada", "tidak", "null", "nil"}
 
@@ -189,6 +202,18 @@ _NOISE_PHRASES = (
     "belum bekerja",
     "tidak bekerja",
 )
+
+# Skill payung Office yang diabaikan karena Word, Excel, dan PPT sudah tercatat terpisah.
+_IGNORED_UMBRELLA_SKILLS = {
+    "microsoft office",
+    "ms office",
+    "ms. office",
+    "office",
+    "office 365",
+    "microsoft 365",
+    "microsoft office 365",
+    "microsoft office suite",
+}
 
 # Kata penghubung/preposisi yang dibiarkan lowercase bila bukan kata pertama
 # dan berdiri sendiri (bukan bagian dari istilah bertanda '/' atau '-').
@@ -337,17 +362,6 @@ _SPECIAL_CASES: dict[str, str] = {
     "iv": "IV",
 }
 
-_IGNORED_UMBRELLA_SKILLS = {
-    "microsoft office",
-    "ms office",
-    "ms. office",
-    "office",
-    "office 365",
-    "microsoft 365",
-    "microsoft office 365",
-    "microsoft office suite",
-}
-
 
 # =========================================================
 # UTIL: NORMALISASI DASAR & TAMPILAN
@@ -365,7 +379,7 @@ def normalize_for_lookup(name) -> str:
 
 
 def _strip_parenthetical(text: str) -> str:
-    """Hapus isi dalam kurung, mis. 'imk (interaksi manusia dan komputer)' → 'imk'."""
+    """Hapus isi dalam kurung, mis. 'microsoft office (excel, word, dll)' → 'microsoft office'."""
     stripped = re.sub(r"\s*\([^)]*\)", "", text)
     return re.sub(r"\s+", " ", stripped).strip()
 
@@ -447,6 +461,7 @@ def is_placeholder(name) -> bool:
 def is_corrupted_token(name) -> bool:
     """True jika mengandung sisa token internal seperti __Protected_0__."""
     return bool(_PROTECTED_ARTIFACT_RE.search(normalize_for_lookup(name)))
+
 
 def is_noise_skill(name, max_words: int = 6) -> bool:
     """True jika teks skill berupa artifact, kalimat keluhan, payung Office, atau terlalu panjang."""
@@ -634,6 +649,9 @@ def resolve_skill(
     key = normalize_for_lookup(raw_str)
     base_key = _strip_parenthetical(key)
     has_paren = bool(base_key and base_key != key)
+    if key in _KEEP_PARENTHETICAL_SKILLS:
+        has_paren = False
+        base_key = key
 
     def _match_in_state(predicate):
         for s in skill_state:
@@ -641,10 +659,17 @@ def resolve_skill(
                 return s
         return None
 
-    # --- Lapis 1: alias (coba full key dulu, lalu base_key tanpa kurung) ---
-    alias_target = alias_map.get(key)
+    # --- Lapis 1: override skill dulu, lalu alias_map (full key → base_key) ---
+    is_override = False
+    alias_target = _SKILL_ALIAS_OVERRIDE.get(key)
     if not alias_target and has_paren:
-        alias_target = alias_map.get(base_key)
+        alias_target = _SKILL_ALIAS_OVERRIDE.get(base_key)
+    if alias_target:
+        is_override = True
+    else:
+        alias_target = alias_map.get(key)
+        if not alias_target and has_paren:
+            alias_target = alias_map.get(base_key)
 
     if alias_target:
         target_key = normalize_for_lookup(alias_target)
@@ -653,42 +678,45 @@ def resolve_skill(
             and x["jenis_skill"] == jenis
         )
         if s:
-            alias_map.setdefault(key, s["nama_skill"])
+            if not is_override:
+                alias_map.setdefault(key, s["nama_skill"])
             return {
                 "skill_id": s["skill_id"], "nama_skill": s["nama_skill"],
                 "is_new": False, "match_method": "alias",
                 "raw": raw_str, "fuzzy_ratio": None,
             }
 
-    # --- Lapis 2: exact (full key, lalu base_key jika sudah ada di master) ---
-    for candidate_key in ((key, base_key) if has_paren else (key,)):
-        s = _match_in_state(
-            lambda x: normalize_for_lookup(x["nama_skill"]) == candidate_key
-            and x["jenis_skill"] == jenis
-        )
-        if s:
+    # --- Lapis 2 & 3: exact & fuzzy hanya dijalankan jika TIDAK ada override ---
+    if not is_override:
+        # --- Lapis 2: exact (full key, lalu base_key jika sudah ada di master) ---
+        for candidate_key in ((key, base_key) if has_paren else (key,)):
+            s = _match_in_state(
+                lambda x: normalize_for_lookup(x["nama_skill"]) == candidate_key
+                and x["jenis_skill"] == jenis
+            )
+            if s:
+                alias_map.setdefault(key, s["nama_skill"])
+                return {
+                    "skill_id": s["skill_id"], "nama_skill": s["nama_skill"],
+                    "is_new": False, "match_method": "exact",
+                    "raw": raw_str, "fuzzy_ratio": None,
+                }
+
+        # --- Lapis 3: fuzzy (hanya dalam jenis yang sama) ---
+        candidates = {
+            normalize_for_lookup(x["nama_skill"]): x
+            for x in skill_state if x["jenis_skill"] == jenis
+        }
+        match_key = base_key if has_paren else key
+        best_key, ratio = fuzzy_match(match_key, list(candidates.keys()))
+        if best_key is not None:
+            s = candidates[best_key]
             alias_map.setdefault(key, s["nama_skill"])
             return {
                 "skill_id": s["skill_id"], "nama_skill": s["nama_skill"],
-                "is_new": False, "match_method": "exact",
-                "raw": raw_str, "fuzzy_ratio": None,
+                "is_new": False, "match_method": "fuzzy",
+                "raw": raw_str, "fuzzy_ratio": round(ratio, 3),
             }
-
-    # --- Lapis 3: fuzzy (hanya dalam jenis yang sama) ---
-    candidates = {
-        normalize_for_lookup(x["nama_skill"]): x
-        for x in skill_state if x["jenis_skill"] == jenis
-    }
-    match_key = base_key if has_paren else key
-    best_key, ratio = fuzzy_match(match_key, list(candidates.keys()))
-    if best_key is not None:
-        s = candidates[best_key]
-        alias_map.setdefault(key, s["nama_skill"])
-        return {
-            "skill_id": s["skill_id"], "nama_skill": s["nama_skill"],
-            "is_new": False, "match_method": "fuzzy",
-            "raw": raw_str, "fuzzy_ratio": round(ratio, 3),
-        }
 
     # --- Lapis 4: baru (pakai alias_target bila ada supaya cold-start konsisten) ---
     canonical_raw = alias_target if alias_target else raw_str
@@ -702,9 +730,10 @@ def resolve_skill(
         "dibuat_dari": [raw_str],
     }
     skill_state.append(new_skill)
-    alias_map.setdefault(key, display_name)
-    if alias_target:
-        alias_map.setdefault(normalize_for_lookup(alias_target), display_name)
+    if not is_override:
+        alias_map.setdefault(key, display_name)
+        if alias_target:
+            alias_map.setdefault(normalize_for_lookup(alias_target), display_name)
 
     return {
         "skill_id": new_id, "nama_skill": display_name,
