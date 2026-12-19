@@ -93,7 +93,6 @@ def _is_excluded_bidang(bidang: str) -> bool:
         return True
     return any(p in label for p in _EXCLUDED_BIDANG_PATTERNS)
 
-
 # =========================================================
 # AGREGASI PER BIDANG
 # =========================================================
@@ -109,6 +108,8 @@ def top_hard_skills_per_bidang(
     result: dict[str, list[dict]] = {}
 
     for b in bidang_state:
+        if _is_excluded_bidang(b.get("nama_bidang", "")):
+            continue
         counter: Counter[str] = Counter()
         for r in responden:
             if r["bidang_id"] != b["bidang_id"]:
@@ -135,6 +136,8 @@ def top_soft_skills_per_bidang(
     result: dict[str, list[dict]] = {}
 
     for b in bidang_state:
+        if _is_excluded_bidang(b.get("nama_bidang", "")):
+            continue
         counter: Counter[str] = Counter()
         for r in responden:
             if r["bidang_id"] != b["bidang_id"]:
@@ -161,6 +164,8 @@ def sertifikasi_per_bidang(
     result: dict[str, list[dict]] = {}
 
     for b in bidang_state:
+        if _is_excluded_bidang(b.get("nama_bidang", "")):
+            continue
         counter: Counter[str] = Counter()
         for r in responden:
             if r["bidang_id"] != b["bidang_id"]:

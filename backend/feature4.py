@@ -16,6 +16,7 @@ Kalau nanti perlu persist, tambahkan log_storage.json terpisah
 from collections import Counter
 from datetime import datetime
 import re
+from normalizer import is_noise_skill  # atau import di dalam get_all()
 
 # =========================================================
 # STATE LOG (di memori)
@@ -238,6 +239,8 @@ def recommend_bidang(
     """
     hasil = []
     for b in bidang_state:
+        if _is_excluded_bidang(b.get("nama_bidang")):
+            continue
         res = weighted_overlap_score(user_skills, responden, skill_state, b["bidang_id"])
         hasil.append({
             "bidang_id": b["bidang_id"],
@@ -296,12 +299,16 @@ def get_all(responden, skill_state, pencapaian_state, prodi_state, bidang_state)
     hard_skills = [
         {"skill_id": s["skill_id"], "nama_skill": s["nama_skill"]}
         for s in skill_state
-        if s["jenis_skill"] == "hard" and s.get("status") == "approved"
+        if s["jenis_skill"] == "hard"
+        and s.get("status") == "approved"
+        and not is_noise_skill(s.get("nama_skill"))
     ]
     soft_skills = [
         {"skill_id": s["skill_id"], "nama_skill": s["nama_skill"]}
         for s in skill_state
-        if s["jenis_skill"] == "soft" and s.get("status") == "approved"
+        if s["jenis_skill"] == "soft"
+        and s.get("status") == "approved"
+        and not is_noise_skill(s.get("nama_skill"))
     ]
 
     return {

@@ -48,6 +48,21 @@ def _semua_skill_disebut(r: dict) -> list[int]:
     return list(r.get("skill_dibutuhkan_hard", [])) + list(r.get("skill_dibutuhkan_soft", []))
 
 
+def _exclude_belum_bekerja(
+    responden: list[dict],
+    bidang_state: list[dict],
+) -> list[dict]:
+    """Kecualikan responden dengan bidang 'Belum Bekerja'."""
+    excluded_ids = {
+        b["bidang_id"]
+        for b in bidang_state
+        if (b.get("nama_bidang") or "").strip().lower() == "belum bekerja"
+    }
+    if not excluded_ids:
+        return responden
+    return [r for r in responden if r.get("bidang_id") not in excluded_ids]
+
+
 # =========================================================
 # AGREGASI
 # =========================================================
@@ -175,13 +190,14 @@ def get_all(
         },
     }
     """
+    data = _exclude_belum_bekerja(responden, bidang_state)
     return {
-        "ranking_gap":          ranking_skill_gap(responden, skill_state, top_n),
-        "dibutuhkan_vs_kurang": gap_view_dibutuhkan_vs_kurang(responden, skill_state, 8),
-        "tren_antar_angkatan":  tren_gap_antar_angkatan(responden, skill_state, 5),
-        "waktu_tunggu_vs_gap":  waktu_tunggu_vs_gap(responden),
-        "meta": meta_block(len(responden), extra={
-            "ada_data_gap": any(r.get("skill_gap") for r in responden),
+        "ranking_gap":          ranking_skill_gap(data, skill_state, top_n),
+        "dibutuhkan_vs_kurang": gap_view_dibutuhkan_vs_kurang(data, skill_state, 8),
+        "tren_antar_angkatan":  tren_gap_antar_angkatan(data, skill_state, 5),
+        "waktu_tunggu_vs_gap":  waktu_tunggu_vs_gap(data),
+        "meta": meta_block(len(data), extra={
+            "ada_data_gap": any(r.get("skill_gap") for r in data),
             "catatan": (
                 "'Gap' di sini adalah INFERENSI: skill yang dibutuhkan "
                 "mayoritas alumni di bidang yang sama, tapi tidak disebut "

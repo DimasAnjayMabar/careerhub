@@ -56,8 +56,11 @@ def get_filter_options(responden, bidang_state):
     angkatan_list = sorted({r["angkatan"] for r in responden}, reverse=True)
     return {
         "angkatan": angkatan_list,
-        "bidang": [{"bidang_id": b["bidang_id"], "nama_bidang": b["nama_bidang"]}
-                   for b in bidang_state],
+        "bidang": [
+            {"bidang_id": b["bidang_id"], "nama_bidang": b["nama_bidang"]}
+            for b in bidang_state
+            if (b.get("nama_bidang") or "").strip().lower() != "belum bekerja"
+        ],
     }
 
 

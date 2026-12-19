@@ -90,8 +90,24 @@ DEFAULT_ALIAS: dict[str, str] = {
     "cloud": "cloud (aws/gcp)",
     "aws": "cloud (aws/gcp)",
     "gcp": "cloud (aws/gcp)",
-    "excel": "excel advanced",
-    "microsoft excel": "excel advanced",
+    # --- Microsoft Office apps (terpisah: Word, Excel, PPT) ---
+    "word": "word",
+    "ms word": "word",
+    "ms. word": "word",
+    "microsoft word": "word",
+    "excel": "excel",
+    "ms excel": "excel",
+    "ms. excel": "excel",
+    "microsoft excel": "excel",
+    "excel advanced": "excel",
+    "advanced excel": "excel",
+    "ppt": "ppt",
+    "ms ppt": "ppt",
+    "powerpoint": "ppt",
+    "power point": "ppt",
+    "ms powerpoint": "ppt",
+    "ms. powerpoint": "ppt",
+    "microsoft powerpoint": "ppt",
     # --- design tools → Figma ---
     "canva": "figma",
     "adobe": "figma",
@@ -156,6 +172,23 @@ DEFAULT_ALIAS: dict[str, str] = {
 
 # Placeholder kosong → dianggap tidak ada nilai.
 PLACEHOLDER_EMPTY = {"", "-", "n/a", "na", "none", "tidak ada", "tidak", "null", "nil"}
+
+# Token artifact sisa parsing & frasa non-skill.
+_PROTECTED_ARTIFACT_RE = re.compile(r"__protected_\d+__", re.IGNORECASE)
+
+_NOISE_PHRASES = (
+    "tidak berguna",
+    "tidak relevan",
+    "tidak sesuai",
+    "tidak nyambung",
+    "tidak ada hubungan",
+    "tidak terpakai",
+    "tidak kepakai",
+    "pekerjaan saya",
+    "jurusan saya",
+    "belum bekerja",
+    "tidak bekerja",
+)
 
 # Kata penghubung/preposisi yang dibiarkan lowercase bila bukan kata pertama
 # dan berdiri sendiri (bukan bagian dari istilah bertanda '/' atau '-').
@@ -225,6 +258,7 @@ _SPECIAL_CASES: dict[str, str] = {
     "ms": "MS",
     "phd": "PhD",
     # Acronyms
+    "imk": "IMK",
     "sql": "SQL",
     "pl/sql": "PL/SQL",
     "t-sql": "T-SQL",
@@ -303,6 +337,17 @@ _SPECIAL_CASES: dict[str, str] = {
     "iv": "IV",
 }
 
+_IGNORED_UMBRELLA_SKILLS = {
+    "microsoft office",
+    "ms office",
+    "ms. office",
+    "office",
+    "office 365",
+    "microsoft 365",
+    "microsoft office 365",
+    "microsoft office suite",
+}
+
 
 # =========================================================
 # UTIL: NORMALISASI DASAR & TAMPILAN
@@ -317,6 +362,12 @@ def normalize_for_lookup(name) -> str:
     s = str(name).strip().lower()
     s = re.sub(r"\s+", " ", s)
     return s
+
+
+def _strip_parenthetical(text: str) -> str:
+    """Hapus isi dalam kurung, mis. 'imk (interaksi manusia dan komputer)' → 'imk'."""
+    stripped = re.sub(r"\s*\([^)]*\)", "", text)
+    return re.sub(r"\s+", " ", stripped).strip()
 
 
 def _format_atom(atom: str, *, allow_lower: bool) -> str:
@@ -391,6 +442,23 @@ def normalize_display_name(name) -> str:
 def is_placeholder(name) -> bool:
     """Cek apakah teks termasuk placeholder kosong."""
     return normalize_for_lookup(name) in PLACEHOLDER_EMPTY
+
+
+def is_corrupted_token(name) -> bool:
+    """True jika mengandung sisa token internal seperti __Protected_0__."""
+    return bool(_PROTECTED_ARTIFACT_RE.search(normalize_for_lookup(name)))
+
+def is_noise_skill(name, max_words: int = 6) -> bool:
+    """True jika teks skill berupa artifact, kalimat keluhan, payung Office, atau terlalu panjang."""
+    key = normalize_for_lookup(name)
+    if key in PLACEHOLDER_EMPTY or is_corrupted_token(key):
+        return True
+    if any(phrase in key for phrase in _NOISE_PHRASES):
+        return True
+    base = (_strip_parenthetical(key) or key).rstrip(".,;:!?").strip()
+    if base in _IGNORED_UMBRELLA_SKILLS:
+        return True
+    return len(base.split()) > max_words
 
 
 # =========================================================
@@ -473,7 +541,7 @@ def _resolve_generic(
             "match_method": "empty", "raw": str(raw_name), "fuzzy_ratio": None,
         }
 
-    if is_placeholder(raw_name):
+    if is_placeholder(raw_name) or is_corrupted_token(raw_name):
         return _empty()
 
     raw_str = str(raw_name).strip()
@@ -494,8 +562,7 @@ def _resolve_generic(
     # --- Lapis 2: exact ---
     for item in state:
         if normalize_for_lookup(item[name_key]) == key:
-            if key not in alias_map:
-                alias_map[key] = item[name_key]
+            alias_map.setdefault(key, item[name_key])
             return {
                 id_key: item[id_key], name_key: item[name_key],
                 "is_new": False, "match_method": "exact",
@@ -510,16 +577,16 @@ def _resolve_generic(
         best_key, ratio = fuzzy_match(key, list(candidates_by_key.keys()))
         if best_key is not None:
             item = candidates_by_key[best_key]
-            if key not in alias_map:
-                alias_map[key] = item[name_key]
+            alias_map.setdefault(key, item[name_key])
             return {
                 id_key: item[id_key], name_key: item[name_key],
                 "is_new": False, "match_method": "fuzzy",
                 "raw": raw_str, "fuzzy_ratio": round(ratio, 3),
             }
 
-    # --- Lapis 4: baru ---
-    display_name = normalize_display_name(raw_str)
+    # --- Lapis 4: baru (pakai alias_target bila ada supaya cold-start konsisten) ---
+    canonical_raw = alias_target if alias_target else raw_str
+    display_name = normalize_display_name(canonical_raw)
     new_id = max([item[id_key] for item in state] + [0]) + 1
     new_item = {
         id_key: new_id,
@@ -530,8 +597,9 @@ def _resolve_generic(
     if extra_fields:
         new_item.update(extra_fields)
     state.append(new_item)
-    if key not in alias_map:
-        alias_map[key] = display_name
+    alias_map.setdefault(key, display_name)
+    if alias_target:
+        alias_map.setdefault(normalize_for_lookup(alias_target), display_name)
 
     return {
         id_key: new_id, name_key: display_name,
@@ -556,7 +624,7 @@ def resolve_skill(
     Catatan: `jenis` ("hard"/"soft") diperlakukan sebagai bagian dari identitas.
     Skill dengan nama sama tapi jenis beda → dianggap beda entitas.
     """
-    if is_placeholder(raw_name):
+    if is_noise_skill(raw_name):
         return {
             "skill_id": None, "nama_skill": None, "is_new": False,
             "match_method": "empty", "raw": str(raw_name), "fuzzy_ratio": None,
@@ -564,6 +632,8 @@ def resolve_skill(
 
     raw_str = str(raw_name).strip()
     key = normalize_for_lookup(raw_str)
+    base_key = _strip_parenthetical(key)
+    has_paren = bool(base_key and base_key != key)
 
     def _match_in_state(predicate):
         for s in skill_state:
@@ -571,8 +641,11 @@ def resolve_skill(
                 return s
         return None
 
-    # --- alias ---
+    # --- Lapis 1: alias (coba full key dulu, lalu base_key tanpa kurung) ---
     alias_target = alias_map.get(key)
+    if not alias_target and has_paren:
+        alias_target = alias_map.get(base_key)
+
     if alias_target:
         target_key = normalize_for_lookup(alias_target)
         s = _match_in_state(
@@ -580,44 +653,46 @@ def resolve_skill(
             and x["jenis_skill"] == jenis
         )
         if s:
+            alias_map.setdefault(key, s["nama_skill"])
             return {
                 "skill_id": s["skill_id"], "nama_skill": s["nama_skill"],
                 "is_new": False, "match_method": "alias",
                 "raw": raw_str, "fuzzy_ratio": None,
             }
 
-    # --- exact ---
-    s = _match_in_state(
-        lambda x: normalize_for_lookup(x["nama_skill"]) == key
-        and x["jenis_skill"] == jenis
-    )
-    if s:
-        if key not in alias_map:
-            alias_map[key] = s["nama_skill"]
-        return {
-            "skill_id": s["skill_id"], "nama_skill": s["nama_skill"],
-            "is_new": False, "match_method": "exact",
-            "raw": raw_str, "fuzzy_ratio": None,
-        }
+    # --- Lapis 2: exact (full key, lalu base_key jika sudah ada di master) ---
+    for candidate_key in ((key, base_key) if has_paren else (key,)):
+        s = _match_in_state(
+            lambda x: normalize_for_lookup(x["nama_skill"]) == candidate_key
+            and x["jenis_skill"] == jenis
+        )
+        if s:
+            alias_map.setdefault(key, s["nama_skill"])
+            return {
+                "skill_id": s["skill_id"], "nama_skill": s["nama_skill"],
+                "is_new": False, "match_method": "exact",
+                "raw": raw_str, "fuzzy_ratio": None,
+            }
 
-    # --- fuzzy (hanya dalam jenis yang sama) ---
+    # --- Lapis 3: fuzzy (hanya dalam jenis yang sama) ---
     candidates = {
         normalize_for_lookup(x["nama_skill"]): x
         for x in skill_state if x["jenis_skill"] == jenis
     }
-    best_key, ratio = fuzzy_match(key, list(candidates.keys()))
+    match_key = base_key if has_paren else key
+    best_key, ratio = fuzzy_match(match_key, list(candidates.keys()))
     if best_key is not None:
         s = candidates[best_key]
-        if key not in alias_map:
-            alias_map[key] = s["nama_skill"]
+        alias_map.setdefault(key, s["nama_skill"])
         return {
             "skill_id": s["skill_id"], "nama_skill": s["nama_skill"],
             "is_new": False, "match_method": "fuzzy",
             "raw": raw_str, "fuzzy_ratio": round(ratio, 3),
         }
 
-    # --- baru ---
-    display_name = normalize_display_name(raw_str)
+    # --- Lapis 4: baru (pakai alias_target bila ada supaya cold-start konsisten) ---
+    canonical_raw = alias_target if alias_target else raw_str
+    display_name = normalize_display_name(canonical_raw)
     new_id = max([s["skill_id"] for s in skill_state] + [0]) + 1
     new_skill = {
         "skill_id": new_id,
@@ -627,8 +702,9 @@ def resolve_skill(
         "dibuat_dari": [raw_str],
     }
     skill_state.append(new_skill)
-    if key not in alias_map:
-        alias_map[key] = display_name
+    alias_map.setdefault(key, display_name)
+    if alias_target:
+        alias_map.setdefault(normalize_for_lookup(alias_target), display_name)
 
     return {
         "skill_id": new_id, "nama_skill": display_name,
@@ -653,7 +729,7 @@ def resolve_pencapaian(
     TIDAK pakai fuzzy match — pencapaian (sertifikasi/kompetisi/proyek)
     biasanya unik (mis. "Hackathon 2023" vs "Hackathon 2024" jangan di-merge).
     """
-    if is_placeholder(raw_name):
+    if is_placeholder(raw_name) or is_corrupted_token(raw_name):
         return {
             "pencapaian_id": None, "nama_pencapaian": None, "is_new": False,
             "match_method": "empty", "raw": str(raw_name),
@@ -676,15 +752,15 @@ def resolve_pencapaian(
     # --- exact ---
     for p in pencapaian_state:
         if normalize_for_lookup(p["nama_pencapaian"]) == key and p["jenis"] == jenis:
-            if key not in alias_map:
-                alias_map[key] = p["nama_pencapaian"]
+            alias_map.setdefault(key, p["nama_pencapaian"])
             return {
                 "pencapaian_id": p["pencapaian_id"], "nama_pencapaian": p["nama_pencapaian"],
                 "is_new": False, "match_method": "exact", "raw": raw_str,
             }
 
-    # --- baru ---
-    display_name = normalize_display_name(raw_str)
+    # --- baru (pakai alias_target bila ada supaya cold-start konsisten) ---
+    canonical_raw = alias_target if alias_target else raw_str
+    display_name = normalize_display_name(canonical_raw)
     new_id = max([p["pencapaian_id"] for p in pencapaian_state] + [0]) + 1
     new_p = {
         "pencapaian_id": new_id,
@@ -694,8 +770,9 @@ def resolve_pencapaian(
         "dibuat_dari": [raw_str],
     }
     pencapaian_state.append(new_p)
-    if key not in alias_map:
-        alias_map[key] = display_name
+    alias_map.setdefault(key, display_name)
+    if alias_target:
+        alias_map.setdefault(normalize_for_lookup(alias_target), display_name)
 
     return {
         "pencapaian_id": new_id, "nama_pencapaian": display_name,

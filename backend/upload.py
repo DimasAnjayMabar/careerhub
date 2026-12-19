@@ -12,10 +12,12 @@ Master data disediakan oleh main.py dan diteruskan sebagai parameter.
 
 Tanggung jawab modul ini:
 - split_multi_value()      : pecah sel multi-value jadi list[str]
+- expand_umbrella_skill()  : pecah skill payung seperti 'Microsoft Office (Excel, Word, Dll)'
 - parse_waktu()            : "0.1" → 0 (bulan, dibulatkan)
 - normalize_status()       : "sebagian" → "sebagian sesuai"
 - derive_skill_gap()       : turunkan skill_gap dari data (inferred gap)
 - ingest_excel()           : entry point — bytes → (responden, summary)
+- ingest_multiple_excel()  : entry point multi-file dengan deteksi duplikat
 
 Efek samping:
 - skill_state, pencapaian_state, prodi_state, bidang_state, alias_map
@@ -24,6 +26,7 @@ Efek samping:
 
 from __future__ import annotations
 
+import hashlib
 import io
 import re
 from collections import Counter, defaultdict
@@ -31,25 +34,43 @@ from collections import Counter, defaultdict
 import pandas as pd
 
 import normalizer
-import hashlib
 
 
 # =========================================================
-# PLACEHOLDER KOSONG
+# KONSTANTA EKSPANSI SKILL PAYUNG
 # =========================================================
 
-_PLACEHOLDER_EMPTY = {"", "-", "n/a", "na", "none", "tidak ada", "tidak"}
+_FILLER_TOKENS = {
+    "dll", "dll.", "dkk", "dkk.", "dsb", "dsb.",
+    "dst", "dst.", "etc", "etc.", "lainnya", "lain-lain",
+}
+
+_OFFICE_UMBRELLA_NAMES = {
+    "microsoft office",
+    "ms office",
+    "ms. office",
+    "office",
+    "office 365",
+    "microsoft 365",
+    "microsoft office suite",
+}
+
+_OFFICE_DEFAULT_EXPANSION = [
+    "Microsoft Word",
+    "Microsoft Excel",
+    "Microsoft PowerPoint",
+]
 
 
 # =========================================================
-# UTIL: SPLIT, PARSE, NORMALIZE STATUS
+# UTIL: SPLIT, EXPAND, PARSE, NORMALIZE STATUS
 # =========================================================
 
 def split_multi_value(raw) -> list[str]:
     """
     Pecah sel multi-value jadi list bersih.
     Delimiter: , ; \\n | dan ' dan '
-    Melindungi koma di dalam kurung: 'Python (NumPy, Pandas)'
+    Melindungi koma / delimiter / 'dan' di dalam kurung: 'Python (NumPy, Pandas)'
     '/' TIDAK di-split (bagian istilah: UI/UX, CI/CD).
     """
     if raw is None:
@@ -57,31 +78,54 @@ def split_multi_value(raw) -> list[str]:
     if isinstance(raw, float) and pd.isna(raw):
         return []
     text = str(raw).strip()
-    if not text or text.lower() in _PLACEHOLDER_EMPTY:
+    if not text or normalizer.is_placeholder(text):
         return []
+
+    protected: list[str] = []
+
+    def _protect(m: re.Match) -> str:
+        protected.append(m.group(0))
+        return f"__PROTECTED_{len(protected) - 1}__"
+
+    # Lindungi isi kurung DULU sebelum ganti delimiter atau " dan "
+    text = re.sub(r"\([^)]*\)", _protect, text)
 
     text = text.replace("\n", ",").replace(";", ",").replace("|", ",")
     text = re.sub(r"\s+dan\s+", ",", text, flags=re.IGNORECASE)
 
-    protected: list[str] = []
-
-    def _protect(m):
-        protected.append(m.group(0))
-        return f"__PROTECTED_{len(protected) - 1}__"
-
-    text = re.sub(r"\([^)]*\)", _protect, text)
-
     parts = [p.strip() for p in text.split(",")]
 
-    restored = []
-    for p in parts:
-        m = re.fullmatch(r"__PROTECTED_(\d+)__", p)
-        if m:
-            restored.append(protected[int(m.group(1))])
-        else:
-            restored.append(p)
+    restored = [
+        re.sub(r"__PROTECTED_(\d+)__", lambda m: protected[int(m.group(1))], p).strip()
+        for p in parts
+    ]
+    return [p for p in restored if p and not normalizer.is_placeholder(p)]
 
-    return [p for p in restored if p]
+
+def expand_umbrella_skill(name: str) -> list[str]:
+    """
+    Pecah skill payung seperti 'Microsoft Office (Excel, Word, Dll)'
+    menjadi skill individual. Parenthetical lain (mis. 'IMK (Interaksi ...)'
+    atau 'Python (NumPy, Pandas)') tetap dibiarkan utuh.
+    """
+    m = re.fullmatch(r"\s*([^()]+?)\s*\(([^)]+)\)\.?\s*", name)
+    if m:
+        base = normalizer.normalize_for_lookup(m.group(1))
+        if base in _OFFICE_UMBRELLA_NAMES:
+            items = [
+                x.strip()
+                for x in re.split(r"[,;/]|\s+(?:dan|&)\s+", m.group(2), flags=re.IGNORECASE)
+                if x.strip()
+                and not normalizer.is_placeholder(x)
+                and x.strip().lower() not in _FILLER_TOKENS
+            ]
+            return items if items else list(_OFFICE_DEFAULT_EXPANSION)
+        return [name]
+
+    if normalizer.normalize_for_lookup(name) in _OFFICE_UMBRELLA_NAMES:
+        return list(_OFFICE_DEFAULT_EXPANSION)
+
+    return [name]
 
 
 def parse_waktu(raw) -> int:
@@ -91,7 +135,7 @@ def parse_waktu(raw) -> int:
     if isinstance(raw, float) and pd.isna(raw):
         return 0
     text = str(raw).strip().lower()
-    if not text or text in _PLACEHOLDER_EMPTY:
+    if not text or normalizer.is_placeholder(text):
         return 0
     m = re.search(r"-?\d+(?:[.,]\d+)?", text)
     if not m:
@@ -106,8 +150,8 @@ def normalize_status(raw) -> str:
     """'sebagian' / 'sebagian sesuai' / 'sesuai' / 'tidak sesuai' → enum."""
     if raw is None:
         return "tidak sesuai"
-    text = normalizer.normalize_for_lookup(str(raw))
-    if text in _PLACEHOLDER_EMPTY:
+    text = normalizer.normalize_for_lookup(raw)
+    if normalizer.is_placeholder(text):
         return "tidak sesuai"
     if "tidak" in text:
         return "tidak sesuai"
@@ -340,6 +384,7 @@ def ingest_excel(
     df = pd.read_excel(io.BytesIO(file_bytes))
     rows = df.to_dict(orient="records")
     return ingest_sheet(rows, skill_state, pencapaian_state, prodi_state, bidang_state, alias_map)
+
 
 def _file_hash(file_bytes: bytes) -> str:
     return hashlib.sha256(file_bytes).hexdigest()
