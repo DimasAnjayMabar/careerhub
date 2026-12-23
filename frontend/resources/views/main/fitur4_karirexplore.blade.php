@@ -9,7 +9,7 @@
     @else
         <div class="bg-white border border-gray-200/60 shadow-xs mb-10 p-6 rounded-xl">
             <div class="flex flex-col mb-10">
-                <h2 class="text-xl font-medium text-[#0F294A]">Browse Karir per Bidang</h2>
+                <h2 class="text-xl font-medium text-[#0F294A]">Browse and Compare Career</h2>
             </div>
 
             <!-- Dropdown Form -->
@@ -20,14 +20,14 @@
                         <div>
                             <label for="bidang1"
                                 class="block text-sm font-medium text-gray-600 mb-2">
-                                Pilih Bidang 1
+                                Choose career 1
                             </label>
 
                             <div class="relative">
                                 <select name="bidang1" id="bidang1" onchange="this.form.submit()" class="appearance-none w-full bg-gray-100 text-[#0F294A] px-4 py-2.5 rounded-lg border border-transparent cursor-pointer
                                     hover:bg-gray-200/70 focus:outline-none focus:bg-white focus:border-[#2B72D6] focus:ring-2 focus:ring-[#2B72D6]/20">
 
-                                    <option value="">(tidak ada)</option>
+                                    <option value="">(no career)</option>
 
                                     @foreach ($bidangList as $b)
                                         <option value="{{ $b }}"
@@ -49,14 +49,14 @@
                         <div>
                             <label for="bidang2"
                                 class="block text-sm font-medium text-gray-600 mb-2">
-                                Pilih Bidang 2
+                                Choose Career 2
                             </label>
 
                             <div class="relative">
                                 <select name="bidang2" id="bidang2"onchange="this.form.submit()" class="appearance-none w-full bg-gray-100 text-[#0F294A] px-4 py-2.5 rounded-lg border border-transparent cursor-pointer
                                     hover:bg-gray-200/70 focus:outline-none focus:bg-white focus:border-[#2B72D6] focus:ring-2 focus:ring-[#2B72D6]/20">
 
-                                    <option value="">(tidak ada)</option>
+                                    <option value="">(no career)</option>
 
                                     @foreach ($bidangList as $b)
                                         @if ($b !== $bidang1)
@@ -89,7 +89,7 @@
                         <div class="flex flex-col items-center justify-center py-12 text-center">
                             <p class="text-3xl items-center opacity-40">💼</p>
                             <p class="mt-3 text-sm font-normal text-gray-400">
-                                Pilih bidang untuk melihat skill
+                                Choose a career to see required skills
                             </p>
                         </div>
 
@@ -103,7 +103,7 @@
 
                         <!-- Hard Skills -->
                         <div class="mb-6">
-                            <h4 class="font-semibold text-[#0F294A] mb-4">Hard Skills Teratas</h4>
+                            <h4 class="font-semibold text-[#0F294A] mb-4">Required Hard Skills</h4>
 
                             <div class="flex flex-wrap gap-2">
                                 @forelse ($card1['hard'] ?? [] as $row)
@@ -111,14 +111,14 @@
                                         {{ $row['skill'] }}
                                     </span>
                                 @empty
-                                    <p class="text-sm text-gray-400">Belum ada data hard skills</p>
+                                    <p class="text-sm text-gray-400">No hard skill data</p>
                                 @endforelse
                             </div>
                         </div>
 
                         <!-- Soft Skills -->
                         <div class="mb-6">
-                            <h4 class="font-semibold text-[#0F294A] mb-4">Soft Skills Teratas</h4>
+                            <h4 class="font-semibold text-[#0F294A] mb-4">Required Soft Skills</h4>
 
                             <div class="flex flex-wrap gap-2">
                                 @forelse ($card1['soft'] ?? [] as $row)
@@ -126,14 +126,14 @@
                                         {{ $row['skill'] }}
                                     </span>
                                 @empty
-                                    <p class="text-sm text-gray-400">Belum ada data soft skills</p>
+                                    <p class="text-sm text-gray-400">No soft skill data</p>
                                 @endforelse
                             </div>
                         </div>
 
                         <!-- Sertifikasi -->
                         <div class="mb-6">
-                            <h4 class="font-semibold text-[#0F294A] mb-4">Sertifikasi Bermanfaat</h4>
+                            <h4 class="font-semibold text-[#0F294A] mb-4">Useful Certifications</h4>
 
                             <div class="flex flex-wrap gap-2">
                                 @forelse ($card1['sertifikasi'] ?? [] as $row)
@@ -141,7 +141,7 @@
                                         {{ $row['sertifikasi'] }}
                                     </span>
                                 @empty
-                                    <p class="text-sm text-gray-400">Belum ada data sertifikasi</p>
+                                    <p class="text-sm text-gray-400">No certification data</p>
                                 @endforelse
                             </div>
                         </div>
@@ -157,7 +157,7 @@
                         <div class="flex flex-col items-center justify-center py-12 text-center">
                             <p class="text-3xl opacity-50">💼</p>
                             <p class="mt-3 text-sm font-normal text-gray-400">
-                                Pilih bidang untuk melihat skill
+                                Choose a career to see required skills
                             </p>
                         </div>
                     @else
@@ -170,42 +170,42 @@
 
                         <!-- Hard Skills -->
                         <div class="mb-6">
-                            <h4 class="font-semibold text-[#0F294A] mb-4">Hard Skills Teratas</h4>
+                            <h4 class="font-semibold text-[#0F294A] mb-4">Required Hard Skills</h4>
                             <div class="flex flex-wrap gap-2">
                                 @forelse ($card2['hard'] ?? [] as $row)
                                     <span class="px-3 py-2 bg-blue-50 text-[#0F294A] rounded-lg text-sm">
                                         {{ $row['skill'] }}
                                     </span>
                                 @empty
-                                    <p class="text-sm text-gray-400">Belum ada data hard skills</p>
+                                    <p class="text-sm text-gray-400">No hard skill data/p>
                                 @endforelse
                             </div>
                         </div>
 
                         <!-- Soft Skills -->
                         <div class="mb-6">
-                            <h4 class="font-semibold text-[#0F294A] mb-4">Soft Skills Teratas</h4>
+                            <h4 class="font-semibold text-[#0F294A] mb-4">Required Soft Skills</h4>
                             <div class="flex flex-wrap gap-2">
                                 @forelse ($card2['soft'] ?? [] as $row)
                                     <span class="px-3 py-2 bg-blue-50 text-[#0F294A] rounded-lg text-sm">
                                         {{ $row['skill'] }}
                                     </span>
                                 @empty
-                                    <p class="text-sm text-gray-400">Belum ada data soft skills</p>
+                                    <p class="text-sm text-gray-400">No soft skill data</p>
                                 @endforelse
                             </div>
                         </div>
 
                         <!-- Sertifikasi -->
                         <div class="mb-6">
-                            <h4 class="font-semibold text-[#0F294A] mb-4">Sertifikasi Bermanfaat</h4>
+                            <h4 class="font-semibold text-[#0F294A] mb-4">Useful Certifications</h4>
                             <div class="flex flex-wrap gap-2">
                                 @forelse ($card2['sertifikasi'] ?? [] as $row)
                                     <span class="px-3 py-2 bg-blue-50 text-[#0F294A] rounded-lg text-sm">
                                         {{ $row['sertifikasi'] }}
                                     </span>
                                 @empty
-                                    <p class="text-sm text-gray-400">Belum ada data sertifikasi</p>
+                                    <p class="text-sm text-gray-400">No certification data</p>
                                 @endforelse
                             </div>
                         </div>

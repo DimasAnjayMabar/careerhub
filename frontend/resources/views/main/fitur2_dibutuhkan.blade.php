@@ -9,7 +9,7 @@
 
     @elseif (empty($banding))
         <div class="text-center text-gray-500">
-            Belum ada data perbandingan skill.
+            No uploaded data
         </div>
 
     @else
@@ -26,9 +26,9 @@
 
         <!-- Analisis Chart -->
         <div class="w-full bg-white border border-gray-200/60 shadow-xs rounded-xl p-4 mb-8">
-            <h3 class="text-[#0F294A] text-lg font-semibold">Perbandingan Skill yang Dibutuhkan dan Tidak Disebut</h3>
+            <h3 class="text-[#0F294A] text-lg font-semibold">Comparison Between Required and Non-required Skills</h3>
             <p class="mt-2 mb-6 text-sm text-gray-500">
-                Perbandingan skill yang dibutuhkan dan tidak disebut oleh alumni
+                Comparison displayed in graph
             </p>
 
             <div class="relative w-full min-w-0 h-[424px] mt-8">
@@ -53,14 +53,14 @@
                     labels: skill,
                     datasets: [
                         {
-                            label: 'Dibutuhkan',
+                            label: 'Required Mention',
                             data: dibutuhkan,
                             backgroundColor: '#2B72D6',
                             hoverBackgroundColor: '#1E3A8A',
                             borderRadius: 6,
                         },
                         {
-                            label: 'Tidak Disebut',
+                            label: 'Non-required Mention',
                             data: tidakDisebut,
                             backgroundColor: '#F59E0B',
                             hoverBackgroundColor: '#D97706',
@@ -89,7 +89,7 @@
                         x: {
                             beginAtZero: true,
                             ticks: { precision: 0 },
-                            title: { display: true, text: 'Jumlah' }
+                            title: { display: true, text: 'Total Count(s)' }
                         },
                         y: {
                             // kunci lebar area label supaya posisi grafik konsisten
@@ -112,8 +112,8 @@
         <!--  -->
         <!--  Tabel -->
         <div class="w-full bg-white border border-gray-200/60 rounded-xl p-4 mb-10 shadow-xs">
-            <h3 class=" text-[#0F294A] text-lg font-medium">Perbandingan Skill yang Dibutuhkan dan Tidak Disebut</h3>
-            <p class="mt-2 mb-6 text-sm text-gray-500">Tabel perbandingan skill yang dibutuhkan namun tidak disebut</p>
+            <h3 class=" text-[#0F294A] text-lg font-medium">Comparison Between Required and Non-required Skills</h3>
+            <p class="mt-2 mb-6 text-sm text-gray-500">Comparison in table form</p>
 
             <div class="mb-2 mr-2 ml-2 overflow-x-auto rounded-lg border border-gray-200">
                 <table class="min-w-full text-sm">
@@ -121,8 +121,8 @@
                         <tr>
                             <th class="px-4 py-3 w-24 text-center">No</th>
                             <th class="px-4 py-3">Skill</th>
-                            <th class="px-4 py-3 text-center">Dibutuhkan</th>
-                            <th class="px-4 py-3 text-center">Tidak Disebut</th>
+                            <th class="px-4 py-3 text-center">Required Mention</th>
+                            <th class="px-4 py-3 text-center">Non-required Mention</th>
                         </tr>
                     </thead>
 

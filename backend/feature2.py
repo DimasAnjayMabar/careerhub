@@ -36,6 +36,21 @@ from collections import Counter, defaultdict
 
 
 # =========================================================
+# KONSTANTA
+# =========================================================
+
+_EXCLUDED_BIDANG_NAMES = {
+    "belum bekerja",
+    "tidak bekerja",
+    "mencari kerja",
+    "unemployed",
+    "job seeker",
+    "not working",
+    "not employed",
+}
+
+
+# =========================================================
 # HELPER INTERNAL
 # =========================================================
 
@@ -52,11 +67,12 @@ def _exclude_belum_bekerja(
     responden: list[dict],
     bidang_state: list[dict],
 ) -> list[dict]:
-    """Kecualikan responden dengan bidang 'Belum Bekerja'."""
+    """Kecualikan responden dengan bidang belum bekerja / unemployed."""
     excluded_ids = {
         b["bidang_id"]
         for b in bidang_state
-        if (b.get("nama_bidang") or "").strip().lower() == "belum bekerja"
+        if " ".join(str(b.get("nama_bidang") or "").lower().split())
+        in _EXCLUDED_BIDANG_NAMES
     }
     if not excluded_ids:
         return responden

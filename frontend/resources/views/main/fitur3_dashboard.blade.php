@@ -57,7 +57,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
                 </svg>
 
-                <span class="text-[#0F294A] text-xl font-semibold">Filter Global</span>
+                <span class="text-[#0F294A] text-xl font-semibold">Global Filter</span>
             </div>
 
             <form method="GET">
@@ -66,7 +66,7 @@
                     <div class="mb-4">
                         <label for="angkatan"
                             class="block text-sm font-medium text-gray-600 mb-2">
-                            Pilih Angkatan
+                            Choose Class
                         </label>
 
                         <div class="relative">
@@ -75,7 +75,7 @@
                                     hover:bg-gray-200/70
                                     focus:outline-none focus:bg-white focus:border-[#2B72D6] focus:ring-2 focus:ring-[#2B72D6]/20">
 
-                                <option value="">Semua</option>
+                                <option value="">All</option>
                                 @foreach ($angkatanList as $tahun)
                                     <option value="{{ $tahun }}"
                                         @selected((string) $tahun === (string) $selectedAngkatan)>
@@ -98,7 +98,7 @@
                     <div class="mb-4">
                         <label for="bidang_id"
                             class="block text-sm font-medium text-gray-600 mb-2">
-                            Pilih Bidang Pekerjaan
+                            Choose Workfield
                         </label>
 
                         <div class="relative">
@@ -107,7 +107,7 @@
                                     hover:bg-gray-200/70
                                     focus:outline-none focus:bg-white focus:border-[#2B72D6] focus:ring-2 focus:ring-[#2B72D6]/20">
 
-                                <option value="">Semua</option>
+                                <option value="">All</option>
                                 @foreach ($bidangList as $b)
                                     <option value="{{ $b['bidang_id'] }}"
                                         @selected((string) $b['bidang_id'] === (string) $selectedBidangId)>
@@ -136,7 +136,7 @@
             <!-- Total Responden -->
             <div>
                 <p class="text-sm text-[#0F294A] font-medium mb-2">
-                    Total Responden
+                    Total Respondents
                 </p>
 
                 <h2 class="text-4xl font-semibold text-[#0F294A]">
@@ -147,7 +147,7 @@
             <!-- Rata-rata Waktu Tunggu -->
             <div class="border-l border-gray-300 px-10">
                 <p class="text-sm text-[#0F294A] font-medium mb-2">
-                    Rata-rata Waktu Tunggu
+                    Average Wait Time
                 </p>
 
                 <h2 class="text-4xl font-semibold text-[#0F294A]">
@@ -159,7 +159,7 @@
             <!-- Sesuai -->
             <div class="border-l border-gray-300 px-10">
                 <p class="text-sm text-[#0F294A] font-medium mb-2">
-                    Sesuai
+                    Matched
                 </p>
 
                 <h2 class="text-4xl font-semibold text-[#2E9E6B]">
@@ -170,7 +170,7 @@
             <!-- Sebagian Sesuai -->
             <div class="border-l border-gray-300 px-10">
                 <p class="text-sm text-[#0F294A] font-medium mb-2">
-                    Sebagian Sesuai
+                    Partially Matched
                 </p>
 
                 <h2 class="text-4xl font-semibold text-[#F59E0B]">
@@ -181,7 +181,7 @@
             <!-- Tidak Sesuai -->
             <div class="border-l border-gray-300 px-10">
                 <p class="text-sm text-[#0F294A] font-medium mb-2">
-                    Tidak Sesuai
+                    Unmatched
                 </p>
 
                 <h2 class="text-4xl font-semibold text-[#e73841]">
@@ -196,7 +196,7 @@
             <!-- Distribusi Bidang Pekerjaan -->
             <div class="bg-white min-w-0 p-4 rounded-xl border border-gray-200/60 shadow-xs">
                 <h3 class="text-[#0F294A] text-lg font-semibold mb-6">
-                    Distribusi Bidang Pekerjaan</h3>
+                    Workfield Distribution</h3>
 
                 <div class="relative w-full h-[360px]">
                     <canvas id="bidangChart"></canvas>
@@ -206,7 +206,7 @@
             <!-- Distribusi Waktu Tunggu -->
             <div class="bg-white min-w-0 p-4 rounded-xl border border-gray-200/60 shadow-xs">
                 <h3 class="text-[#0F294A] text-lg font-semibold mb-6">
-                    Distribusi Waktu Tunggu Kerja
+                    Wait Time Distribution
                 </h3>
 
                 <div class="relative w-full h-[360px]">
@@ -220,7 +220,7 @@
         <!-- chart kesesuaian pekejaan dengan prodi -->
         <div class="w-full bg-white rounded-xl p-4 mb-8 border border-gray-200/60 shadow-xs">
             <h3 class="text-[#0F294A] text-lg font-semibold mb-6">
-                Distribusi Kesesuaian Kerja Dengan Program Studi</h3>
+                Job Fit Distribution</h3>
 
             <div class="relative w-full min-w-0 h-[400px]">
                 <canvas id="kesesuaianChart"></canvas>
@@ -230,18 +230,18 @@
     
         <!-- Tabel Kesesuaian Pekerjaan dengan Prodi -->
         <div class="w-full bg-white rounded-xl p-4 mb-10 border border-gray-200/60 shadow-xs">
-            <h3 class=" text-[#0F294A] text-lg font-medium">Kesesuaian Pekerjaan Dengan Prodi</h3>
-            <p class="mt-2 mb-6 text-sm text-gray-400">Tabel daftar kesesuaian pekerjaan dengan prodi</p>
+            <h3 class=" text-[#0F294A] text-lg font-medium">Job Fit Based on Major</h3>
+            <p class="mt-2 mb-6 text-sm text-gray-400">Job fit based on major in table</p>
 
             <!-- Tabel -->
             <div class="mb-2 overflow-x-auto rounded-lg border border-gray-200 ml-2 mr-2">
                 <table class="min-w-full text-sm">
                     <thead class="bg-[#1E3A8A] text-left text-white">
                         <tr>
-                            <th class="px-4 py-3">Program Studi</th>
-                            <th class="px-4 py-3 text-center">Sesuai</th>
-                            <th class="px-4 py-3 text-center">Sebagian Sesuai</th>
-                            <th class="px-4 py-3 text-center">Tidak Sesuai</th>
+                            <th class="px-4 py-3">Major</th>
+                            <th class="px-4 py-3 text-center">Matched</th>
+                            <th class="px-4 py-3 text-center">Partially Matched</th>
+                            <th class="px-4 py-3 text-center">Unmatched</th>
                         </tr>
                     </thead>
 
@@ -300,7 +300,7 @@
                 data: {
                     labels: bidangLabels,
                     datasets: [{
-                        label: 'Jumlah Responden',
+                        label: 'Total Respondent(s)',
                         data: bidangJumlah,
                         backgroundColor: '#2B72D6',
                         hoverBackgroundColor: '#1E3A8A',
@@ -324,7 +324,7 @@
                             },
                             title: {
                                 display: true,
-                                text: 'Jumlah Responden'
+                                text: 'Total Respondent(s)'
                             }
                         }
                     }
@@ -337,7 +337,7 @@
                 data: {
                     labels: waktuLabels,
                     datasets: [{
-                        label: 'Jumlah Responden',
+                        label: 'Total Respondent(s)',
                         data: waktuJumlah,
                         backgroundColor: '#2B72D6',
                         hoverBackgroundColor: '#1E3A8A',
@@ -362,7 +362,7 @@
                             },
                             title: {
                                 display: true,
-                                text: 'Jumlah Responden'
+                                text: 'Total Respondent(s)'
                             }
                         }
                     }
@@ -376,17 +376,17 @@
                     labels: prodiLabels,
                     datasets: [
                         {
-                            label: 'Sesuai',
+                            label: 'Matched',
                             data: sesuaiData,
                             backgroundColor: '#2B72D6',
                         },
                         {
-                            label: 'Sebagian Sesuai',
+                            label: 'Partially Matched',
                             data: sebagianData,
                             backgroundColor: '#F59E0B',
                         },
                         {
-                            label: 'Tidak Sesuai',
+                            label: 'Unmatched',
                             data: tidakData,
                             backgroundColor: '#e73841',
                         }
@@ -416,7 +416,7 @@
                             },
                             title: {
                                 display: true,
-                                text: 'Jumlah Responden'
+                                text: 'Total Respondent(s)'
                             }
                         }
                     }

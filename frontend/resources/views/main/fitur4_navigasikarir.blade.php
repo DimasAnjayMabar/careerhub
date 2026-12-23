@@ -4,10 +4,9 @@
 
     <div class="bg-white border border-gray-200/60 shadow-xs p-6 mb-8 rounded-xl">
         <div class="mb-10">
-            <h2 class="text-2xl font-semibold text-[#0F294A]">Ayo Navigasi Karirmu!</h2>
+            <h2 class="text-2xl font-semibold text-[#0F294A]">Lets Navigate Your Career!</h2>
             <p class="text-sm text-gray-500 mt-4">
-                Centang skill yang kamu miliki, sistem akan merekomendasikan
-                bidang karier paling cocok berdasarkan pola alumni</p>
+                Check skills you already have and the system will look for the best career for you</p>
         </div>
 
         <!-- Form Career Matcher -->
@@ -20,14 +19,14 @@
                     </svg>
 
                     <span class="text-[#0F294A] text-lg font-semibold">
-                        Mulai Career Matcher
+                        Start Career Navigator
                     </span>
                 </div>
 
 
                 <!-- Hard Skills -->
                 <div class="mb-8" data-skill-picker>
-                    <h4 class="font-semibold text-[#0F294A] mb-4">Hard Skills yang Kamu Miliki</h4>
+                    <h4 class="font-semibold text-[#0F294A] mb-4">Current Hard Skills</h4>
                     <div class="relative">
                         <button type="button"
                             data-picker-toggle
@@ -37,11 +36,11 @@
                                 hover:border-[#2B72D6] focus:outline-none focus:ring-2 focus:ring-[#2B72D6]/20 transition">
 
                             <span data-picker-placeholder class="flex-1 text-sm text-gray-500">
-                                Cari dan pilih hard skills...
+                                Choose hard skills
                             </span>
 
                             <span data-selected-count class="shrink-0 rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600">
-                                0 dipilih
+                                0 chosen
                             </span>
 
                             <svg class="h-4 w-4 shrink-0 text-gray-500 transition-transform" data-picker-chevron
@@ -63,7 +62,7 @@
                                     <input type="search"
                                         data-skill-search
                                         autocomplete="off"
-                                        placeholder="Cari hard skills..."
+                                        placeholder="Find hard skills..."
                                         class="w-full rounded-lg border border-gray-200 py-2 pl-9 pr-3 text-sm text-[#0F294A]
                                             placeholder:text-gray-400 focus:border-[#2B72D6] focus:outline-none focus:ring-2 focus:ring-[#2B72D6]/20">
                                 </div>
@@ -87,13 +86,13 @@
                                     </label>
                                 @empty
                                     <p class="px-3 py-2 text-sm text-gray-400">
-                                        Belum ada pilihan hard skills.
+                                        No data uploaded
                                     </p>
                                 @endforelse
                             </div>
 
                             <p data-no-results hidden class="border-t border-gray-100 px-4 py-3 text-sm text-gray-400">
-                                Skill tidak ditemukan
+                                Skill not found
                             </p>
                         </div>
                     </div>
@@ -104,7 +103,7 @@
 
                 <!-- Soft Skills -->
                 <div class="mb-8" data-skill-picker>
-                    <h4 class="font-semibold text-[#0F294A] mb-4">Soft Skills yang Kamu Miliki</h4>
+                    <h4 class="font-semibold text-[#0F294A] mb-4">Current Soft Skills</h4>
                     <div class="relative">
                         <button type="button"
                             data-picker-toggle
@@ -114,11 +113,11 @@
                                 hover:border-[#2B72D6] focus:outline-none focus:ring-2 focus:ring-[#2B72D6]/20 transition">
 
                             <span data-picker-placeholder class="flex-1 text-sm text-gray-500">
-                                Cari dan pilih soft skills...
+                                Choose soft skills
                             </span>
 
                             <span data-selected-count class="shrink-0 rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600">
-                                0 dipilih
+                                0 chosen
                             </span>
 
                             <svg class="h-4 w-4 shrink-0 text-gray-500 transition-transform" data-picker-chevron
@@ -140,7 +139,7 @@
                                     <input type="search"
                                         data-skill-search
                                         autocomplete="off"
-                                        placeholder="Cari soft skills..."
+                                        placeholder="Find soft skills..."
                                         class="w-full rounded-lg border border-gray-200 py-2 pl-9 pr-3 text-sm text-[#0F294A]
                                             placeholder:text-gray-400 focus:border-[#2B72D6] focus:outline-none focus:ring-2 focus:ring-[#2B72D6]/20">
                                 </div>
@@ -164,13 +163,13 @@
                                     </label>
                                 @empty
                                     <p class="px-3 py-2 text-sm text-gray-400">
-                                        Belum ada pilihan soft skills
+                                        No data uploaded
                                     </p>
                                 @endforelse
                             </div>
 
                             <p data-no-results hidden class="border-t border-gray-100 px-4 py-3 text-sm text-gray-400">
-                                Skill tidak ditemukan
+                                Skill not found
                             </p>
                         </div>
                     </div>
@@ -198,7 +197,7 @@
                 <!-- Tombol -->
                 <button type="submit"
                     class="bg-[#febb3d] hover:bg-[#E5A52F] text-white px-5 py-3 rounded-lg font-medium transition cursor-pointer">
-                    Cari Rekomendasi Karier 🚀
+                    Find Recommended Career
                 </button>
 
             </div>
@@ -211,7 +210,7 @@
     @if (!empty($hasil))
         <div class="bg-white border border-gray-200/60 shadow-xs p-6 mb-10 rounded-xl">
             <div class="mb-2">
-                 <h3 class="text-xl font-semibold text-[#0F294A] mb-4">Hasil Rekomendasi Karier</h3>
+                 <h3 class="text-xl font-semibold text-[#0F294A] mb-4">Results</h3>
 
                 @if (!empty($meta['catatan']))
                     <p class="text-sm text-gray-500 mb-6">
@@ -225,7 +224,7 @@
                                 <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
                                     <div>
                                         <p class="text-xs text-gray-500 mb-1">
-                                            Rekomendasi #{{ $i + 1 }}
+                                            Recommendation #{{ $i + 1 }}
                                         </p>
 
                                         <h4 class="text-lg font-semibold text-[#0F294A]">
@@ -235,7 +234,7 @@
 
                                     <div class="text-right">
                                         <p class="text-sm text-gray-500">
-                                            Skor Kecocokan
+                                            Match Score
                                         </p>
                                         <span class="text-2xl font-bold text-[#2B72D6]">
                                             {{ number_format(($row['skor'] ?? 0) * 100, 1) }}%
@@ -246,7 +245,7 @@
                                 <!-- Skill Match -->
                                 <div class="mb-6">
                                     <h5 class="font-semibold text-green-700 mb-3">
-                                        Skill yang Cocok
+                                        Matched Skills
                                     </h5>
 
                                     <div class="flex flex-wrap gap-2">
@@ -263,7 +262,7 @@
 
                                         @empty
                                             <p class="text-sm text-gray-400">
-                                                Belum ada skill yang cocok
+                                                No skill is matched
                                             </p>
                                         @endforelse
                                     </div>
@@ -272,7 +271,7 @@
                                 <!-- Skill Gap -->
                                 <div>
                                     <h5 class="font-semibold text-orange-600 mb-3">
-                                        Skill yang Belum Dimiliki
+                                        Your Future Works
                                     </h5>
                                     <div class="flex flex-wrap gap-2">
 
@@ -288,7 +287,7 @@
 
                                         @empty
                                             <p class="text-sm text-gray-400">
-                                                Tidak ada skill gap
+                                                No skill gap
                                             </p>
                                         @endforelse
                                     </div>
@@ -302,7 +301,7 @@
                 @elseif (!empty($hasMatchResult) && !$matchError)
 
                     <div class="mt-8 text-center text-gray-500">
-                        Tidak ada rekomendasi karier yang dapat ditampilkan
+                        No recommendation (database information limitation)
                     </div>
         </div> 
     @endif
@@ -357,7 +356,7 @@
                 const checkboxes = Array.from(picker.querySelectorAll('[data-skill-checkbox]'));
 
                 const defaultPlaceholder = placeholder.textContent.trim();
-                const addMorePlaceholder = defaultPlaceholder.replace('Cari dan pilih', 'Tambah atau cari');
+                const addMorePlaceholder = defaultPlaceholder.replace('Find and Choose', 'Add or Search');
 
                 function closePicker() {
                     panel.classList.add('hidden');
@@ -391,7 +390,7 @@
                         return checkbox.checked;
                     });
 
-                    count.textContent = selected.length + ' dipilih';
+                    count.textContent = selected.length + ' chosen';
                     placeholder.textContent = selected.length > 0
                         ? addMorePlaceholder
                         : defaultPlaceholder;

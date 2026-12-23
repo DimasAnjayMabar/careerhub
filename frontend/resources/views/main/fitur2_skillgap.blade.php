@@ -9,7 +9,7 @@
 
     @elseif (!$adaDataGap || empty($ranking))
         <div class="text-center text-gray-500">
-            Belum ada data skill gap.
+            No data uploaded
         </div>
 
     @else
@@ -23,12 +23,12 @@
         @endphp
 
         <div class="w-full bg-white border border-gray-200/60 shadow-xs rounded-xl p-4 mb-8">
-            <h3 class="text-[#0F294A] text-lg font-semibold">Skill Gap Terbesar</h3>
+            <h3 class="text-[#0F294A] text-lg font-semibold">Biggest Skill Gap</h3>
 
             <!-- catatan -->
             @if ($catatan)
                 <p class="mt-2 mb-6 text-sm text-gray-500">
-                    Skill yang umum dibutuhkan di bidang kerja alumni, tetapi tidak disebut oleh sebagian alumni di bidang tersebut
+                    Top skills that arent mentioned by Alumni
                 </p>
             @endif
 
@@ -51,7 +51,7 @@
                 data: {
                     labels: skillgap,
                     datasets: [{
-                        label: 'Jumlah Alumni yang Tidak Menyebut Skill',
+                        label: 'Total',
                         data: jumlah,
                         backgroundColor: '#2B72D6',
                         hoverBackgroundColor: '#1E3A8A',
@@ -75,7 +75,7 @@
                         x: {
                             beginAtZero: true,
                             ticks: { precision: 0 },
-                            title: { display: true, text: 'Jumlah' }
+                            title: { display: true, text: 'Total Count(s)' }
                         },
                         y: {
                             afterFit: (scale) => { scale.width = Y_AXIS_WIDTH; },
@@ -97,8 +97,8 @@
         <!--  -->
         <!-- Tabel -->
         <div class="w-full bg-white border border-gray-200/60 rounded-xl p-4 mb-10 shadow-xs">
-            <h3 class=" text-[#0F294A] text-lg font-medium">Skill Gap Terbesar</h3>
-            <p class="mt-2 mb-6 text-sm text-gray-500">Tabel daftar skill gap yang ada</p>
+            <h3 class=" text-[#0F294A] text-lg font-medium">Biggest Skill Gap</h3>
+            <p class="mt-2 mb-6 text-sm text-gray-500">Skill gap in table form</p>
 
             <div class="mb-2 mr-2 ml-2 overflow-x-auto rounded-lg border border-gray-200">
                 <table class="min-w-full text-sm">
@@ -106,7 +106,7 @@
                         <tr>
                             <th class="px-4 py-3 w-24 text-center">No</th>
                             <th class="px-4 py-3">Skill</th>
-                            <th class="px-4 py-3 w-48 text-center">Jumlah</th>
+                            <th class="px-4 py-3 w-48 text-center">Total Count(s)</th>
                         </tr>
                     </thead>
 

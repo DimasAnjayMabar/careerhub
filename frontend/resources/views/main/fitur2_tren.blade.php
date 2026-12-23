@@ -9,7 +9,7 @@
 
     @elseif (empty($angkatan) || empty($trenSeries))
         <div class="text-center text-gray-500">
-            Belum ada data tren skill gap antar angkatan.
+            No data uploaded
         </div>
 
     @else
@@ -20,12 +20,12 @@
 
         <!-- Analisis Chart -->
         <div class="w-full bg-white border border-gray-200/60 rounded-xl p-4 mb-8 shadow-xs">
-            <h3 class="text-[#0F294A] text-lg font-semibold">Tren Skill Tidak Disebut per Angkatan</h3>
+            <h3 class="text-[#0F294A] text-lg font-semibold">Skill Trend by Class</h3>
 
             <!-- Catatan -->
             @if ($catatan)
                 <p class="mt-2 mb-6 text-sm text-gray-500">
-                    5 skill dominan yang paling sering tidak disebut alumni
+                    Top required skills that is mentioned by Alumni
                 </p>
             @endif
 
@@ -84,12 +84,12 @@
 
                     scales: {
                         x: {
-                            title: { display: true, text: 'Angkatan' }
+                            title: { display: true, text: 'Class' }
                         },
                         y: {
                             beginAtZero: true,
                             ticks: { precision: 0 },
-                            title: { display: true, text: 'Jumlah Responden' }
+                            title: { display: true, text: 'Total Respondents' }
                         }
                     }
                 }
@@ -98,8 +98,8 @@
 
        <!-- tabel -->
         <div class="w-full bg-white border border-gray-200/60 rounded-xl p-4 mb-10 shadow-xs">
-            <h3 class=" text-[#0F294A] text-lg font-medium">Tren Skill Tidak Disebut per Angkatan</h3>
-            <p class="mt-2 mb-6 text-sm text-gray-500">Tabel daftar tren skill antar angkatan</p>
+            <h3 class=" text-[#0F294A] text-lg font-medium">Skill Trend by Class</h3>
+            <p class="mt-2 mb-6 text-sm text-gray-500">Top skills required mentioned by Alumni in table form</p>
 
             <!-- Tabel -->
             <div class="ml-2 mr-2 mb-2 overflow-x-auto rounded-lg border border-gray-200">

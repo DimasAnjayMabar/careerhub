@@ -9,7 +9,7 @@
 
     @elseif (empty($detail))
         <div class="text-center text-gray-500">
-            Belum ada data Skill Gap dan Waktu Tunggu.
+            No data uploaded
         </div>
 
     @else
@@ -18,11 +18,11 @@
         <div class="w-full bg-white border border-gray-200/60 rounded-xl p-4 mb-8 shadow-xs">
 
             <h3 class="text-[#0F294A] text-lg font-medium">
-                Rata-Rata Waktu Tunggu Berdasarkan Skill Gap dan Angkatan
+                Skill Gap Based Wait Time
             </h3>
 
             <p class="mt-2 mb-6 text-sm text-gray-500">
-                Perbandingan rata-rata waktu mendapatkan pekerjaan pertama berdasarkan jumlah skill gap pada setiap angkatan
+                Comparison of the average time to find a first job based on the number of skill gaps
             </p>
 
             <div class="relative w-full min-w-0 h-[424px]">
@@ -80,7 +80,7 @@
                                     const jumlah =
                                         ctx.dataset.jumlahResponden[ctx.dataIndex];
 
-                                    return `Rata-rata ${ctx.parsed.y} bulan (responden = ${jumlah})`;
+                                    return `Average of ${ctx.parsed.y} month (respondents = ${jumlah})`;
                                 }
                             }
                         }
@@ -91,14 +91,14 @@
                             beginAtZero: true,
                             title: {
                                 display: true,
-                                text: 'Rata-rata Waktu Tunggu (Bulan)'
+                                text: 'Wait Time (Month)'
                             }
                         },
 
                         x: {
                             title: {
                                 display: true,
-                                text: 'Jumlah Skill Gap'
+                                text: 'Total  Skill Gap'
                             }
                         }
                     }
@@ -110,11 +110,11 @@
         <div class="w-full bg-white border border-gray-200/60 rounded-xl p-4 mb-10 shadow-xs">
 
             <h3 class="text-[#0F294A] text-lg font-medium">
-                Rata-Rata Waktu Tunggu Berdasarkan Skill Gap dan Angkatan
+                Skill Gap Based Wait Time
             </h3>
 
             <p class="mt-2 mb-6 text-sm text-gray-500">
-                Tabel rincian jumlah responden dan rata-rata waktu tunggu pada setiap kelompok
+                Comparison of the average time to find a first job based on the number of skill gaps in table
             </p>
 
             <div class="mb-2 ml-2 mr-2 overflow-x-auto rounded-lg border border-gray-200">
@@ -124,11 +124,11 @@
                     <thead class="bg-[#1E3A8A] text-left text-white">
                         <tr>
                             <th class="px-4 py-3 w-20 text-center">No</th>
-                            <th class="px-4 py-3 text-center">Angkatan</th>
-                            <th class="px-4 py-3 text-center">Jumlah Skill Gap</th>
-                            <th class="px-4 py-3 text-center">Jumlah Responden</th>
+                            <th class="px-4 py-3 text-center">Class</th>
+                            <th class="px-4 py-3 text-center">Total Skill Gap</th>
+                            <th class="px-4 py-3 text-center">Total Respondent(s)</th>
                             <th class="px-4 py-3 text-center">
-                                Rata-rata Waktu Tunggu (Bulan)
+                                Average Wait Time (Month)
                             </th>
                         </tr>
                     </thead>

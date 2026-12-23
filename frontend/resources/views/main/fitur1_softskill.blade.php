@@ -5,7 +5,7 @@
     @if ($error)
         <p class="text-red-500">{{ $error }}</p>
     @elseif (!$adaData)
-        <p class="text-gray-500">Belum ada data. Silakan upload Excel terlebih dahulu.</p>
+        <p class="text-gray-500">No data Uploaded</p>
     @else
         <!-- tampilan chart -->
         @php
@@ -16,14 +16,14 @@
 
         <!-- grafik -->
         <div class="w-full bg-white border border-gray-200/60 rounded-xl p-4 mb-8 shadow-xs">
-            <h3 class="text-[#0F294A] text-lg font-semibold">Soft Skills yang Dibutuhkan Dunia Kerja</h3>
+            <h3 class="text-[#0F294A] text-lg font-semibold">Soft Skill Required for Workfield(s)</h3>
             @if (count($data) > $batas)
                 <p class="mt-2 mb-6 text-sm text-gray-500">
-                    Grafik menampilkan {{ $batas }} soft skills teratas dari {{ count($data) }} data. Daftar lengkap ada di tabel
+                    Only top {{ $batas }} soft skills displayed to this graph
                 </p>
             @else
                 <p class="mt-2 mb-6 text-sm text-gray-500">
-                    Grafik menampilkan {{ count ($data) }} data soft skills yang dibutuhkan dunia kerja
+                    Only {{ count ($data) }} soft skills displayed to this graph
                 </p>
             @endif
 
@@ -44,7 +44,7 @@
                 data: {
                     labels: @json($grafik->pluck('skill')->values()),
                     datasets: [{
-                        label: 'Jumlah',
+                        label: 'Total',
                         data: @json($grafik->pluck('jumlah')->values()),
                         backgroundColor: '#2B72D6',
                         hoverBackgroundColor: '#1E3A8A',
@@ -61,7 +61,7 @@
                         x: {
                             beginAtZero: true,
                             ticks: { precision: 0 },
-                            title: { display: true, text: 'Jumlah' }
+                            title: { display: true, text: 'Total Counts' }
                         },
                         y: {
                             // kunci lebar area label supaya posisi grafik konsisten
@@ -84,8 +84,8 @@
         <!--  -->
         <!-- Tabel -->
         <div class="w-full bg-white border border-gray-200/60 rounded-xl p-4 mb-10 shadow-xs">
-            <h3 class=" text-[#0F294A] text-lg font-medium">Soft Skills yang Dibutuhkan Dunia Kerja</h3>
-            <p class="mt-2 mb-6 text-sm text-gray-500">Tabel daftar soft skills yang dibutuhkan dunia kerja</p>
+            <h3 class=" text-[#0F294A] text-lg font-medium">Soft Skills Required for Workfield(s)</h3>
+            <p class="mt-2 mb-6 text-sm text-gray-500">All soft skills displayed to this table</p>
 
             <div class="mb-2 mr-2 ml-2 overflow-x-auto rounded-lg border border-gray-200">
                 <table class="min-w-full text-sm">
@@ -93,7 +93,7 @@
                         <tr>
                             <th class="px-4 py-3 w-24 text-center">No</th>
                             <th class="px-4 py-3">Soft Skill</th>
-                            <th class="px-4 py-3 w-48 text-center">Jumlah</th>
+                            <th class="px-4 py-3 w-48 text-center">Total Count(s)</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
@@ -106,7 +106,7 @@
                         @empty
                             <tr>
                                 <td colspan="3" class="px-4 py-6 text-center text-gray-500">
-                                    Belum ada skill untuk bidang ini
+                                    No uploaded data
                                 </td>
                             </tr>
                         @endforelse

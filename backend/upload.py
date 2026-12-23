@@ -69,7 +69,7 @@ _OFFICE_DEFAULT_EXPANSION = [
 def split_multi_value(raw) -> list[str]:
     """
     Pecah sel multi-value jadi list bersih.
-    Delimiter: , ; \\n | dan ' dan '
+    Delimiter: , ; \n | dan ' dan '
     Melindungi koma / delimiter / 'dan' di dalam kurung: 'Python (NumPy, Pandas)'
     '/' TIDAK di-split (bagian istilah: UI/UX, CI/CD).
     """
@@ -166,10 +166,33 @@ def normalize_status(raw) -> str:
 # DERIVE SKILL GAP (untuk feature2)
 # =========================================================
 
+_EXCLUDED_BIDANG_NAMES = {
+    "belum bekerja",
+    "tidak bekerja",
+    "mencari kerja",
+    "unemployed",
+    "job seeker",
+    "not working",
+    "not employed",
+}
+
+
+def _get_excluded_bidang_ids(bidang_state: list[dict] | None) -> set[int]:
+    if not bidang_state:
+        return set()
+    return {
+        b["bidang_id"]
+        for b in bidang_state
+        if normalizer.normalize_for_lookup(b.get("nama_bidang") or "")
+        in _EXCLUDED_BIDANG_NAMES
+    }
+
+
 def derive_skill_gap(
     responden: list[dict],
     threshold: float = 0.5,
     min_responden: int = 5,
+    bidang_state: list[dict] | None = None,
 ) -> None:
     """
     Hitung skill_gap per responden (in-place).
@@ -179,12 +202,17 @@ def derive_skill_gap(
     - skill_dominan_bidang: skill yang disebut ≥ threshold responden
       di bidang yang sama.
     - Bidang dengan < min_responden di-skip (gap = []) agar tidak bias.
+    - Bidang yang dikecualikan ('Belum Bekerja' / 'Unemployed' / 'Job Seeker')
+      di-skip (tidak masuk skill_dominan dan skill_gap = []).
     """
+    excluded_ids = _get_excluded_bidang_ids(bidang_state)
     bidang_freq: dict[int, Counter] = defaultdict(Counter)
     bidang_count: Counter = Counter()
 
     for r in responden:
         bid = r["bidang_id"]
+        if bid in excluded_ids:
+            continue
         bidang_count[bid] += 1
         disebut = set(r.get("skill_dibutuhkan_hard", [])) | set(r.get("skill_dibutuhkan_soft", []))
         for sid in disebut:
@@ -199,9 +227,12 @@ def derive_skill_gap(
             skill_dominan[bid] = {sid for sid, f in freq.items() if f / n >= threshold}
 
     for r in responden:
+        bid = r["bidang_id"]
+        if bid in excluded_ids:
+            r["skill_gap"] = []
+            continue
         disebut = set(r.get("skill_dibutuhkan_hard", [])) | set(r.get("skill_dibutuhkan_soft", []))
-        r["skill_gap"] = sorted(skill_dominan.get(r["bidang_id"], set()) - disebut)
-
+        r["skill_gap"] = sorted(skill_dominan.get(bid, set()) - disebut)
 
 # =========================================================
 # INGESTION
@@ -261,7 +292,7 @@ def ingest_row(
     resolutions_log.append(bidang_res)
     if bidang_res["bidang_id"] is None:
         raise ValueError("Bidang kosong / tidak valid")
-    
+
     # --- hard skill ---
     hard_ids: list[int] = []
     for raw_item in split_multi_value(_pick(row, COLUMN_ALIASES["hard_skill"])):
@@ -342,7 +373,12 @@ def ingest_sheet(
             print(f"[ingest] dilewati — {msg}")
 
     # turunkan skill gap setelah semua baris masuk
-    derive_skill_gap(responden, threshold=0.5, min_responden=5)
+    derive_skill_gap(
+        responden,
+        threshold=0.5,
+        min_responden=5,
+        bidang_state=bidang_state,
+    )
 
     # laporan normalisasi
     report = normalizer.build_normalization_report(resolutions_log)
@@ -551,7 +587,12 @@ def ingest_multiple_excel(
         })
 
     # Hitung skill_gap sekali pada data gabungan yang sudah bersih dari duplikat
-    derive_skill_gap(responden, threshold=0.5, min_responden=5)
+    derive_skill_gap(
+        responden,
+        threshold=0.5,
+        min_responden=5,
+        bidang_state=bidang_state,
+    )
 
     report = normalizer.build_normalization_report(resolutions_log)
 

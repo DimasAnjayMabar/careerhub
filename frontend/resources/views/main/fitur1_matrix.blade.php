@@ -4,7 +4,7 @@
     @if (!empty($error))
         <p class="text-red-500">{{ $error }}</p>
     @elseif (empty($adaData) || empty($matrix))
-        <p class="text-gray-500">Belum ada data. Silakan upload Excel terlebih dahulu.</p>
+        <p class="text-gray-500">No data uploaded</p>
     @else
         @php
             $prodiList = array_keys($matrix);
@@ -48,15 +48,15 @@
 
         <!-- Informasi -->
         <div class="bg-white border border-gray-200/60 p-4 rounded-xl mb-10 shadow-xs">
-            <p class="text-sm font-medium text-gray-800 ml-2">Informasi</p>
+            <p class="text-sm font-medium text-gray-800 ml-2">Information</p>
             <div class="flex mt-2 ml-2 gap-10">
                 <p class="text-xs text-gray-600">
-                    Baris = Bidang pekerjaan</p>
+                    Row = Workfield</p>
                 <span class="text-xs text-gray-600 ml-2">
-                    Kolom = Prodi</span>
+                    Column = Major</span>
             </div>
             <p class="mt-2 text-xs text-gray-600 ml-2">
-                Angka = Jumlah alumni dari prodi tersebut yang bekerja di bidang itu</p>
+                Number = Alumni total count(s)</p>
 
             @if ($adaKesesuaian)
                 <div class="mt-4 ml-2 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm font-semibold">
@@ -69,11 +69,11 @@
                     @endif
                 </div>
                 <p class="mt-1.5 ml-2 mb-6 text-xs text-gray-500">
-                    Bidang pekerjaan cocok dengan prodi = True. Tidak cocok = False
+                    Workfield match with major = True. Vice versa = False
                 </p>
             @else
                 <p class="mt-3 ml-2 mb-6 text-xs text-amber-600">
-                    Data kesesuaian belum dikirim oleh backend.
+                    No match data sent from backend
                 </p>
             @endif
 
@@ -82,11 +82,11 @@
                 <table class="min-w-full text-sm">
                     <thead class="bg-[#1E3A8A] text-white">
                         <tr>
-                            <th class="px-4 py-3 text-left font-semibold sticky left-0 z-10 bg-[#1E3A8A]">Bidang Pekerjaan</th>
+                            <th class="px-4 py-3 text-left font-semibold sticky left-0 z-10 bg-[#1E3A8A]">Workfield</th>
                             @foreach ($prodiList as $p)
                                 <th class="px-4 py-3 text-center font-semibold whitespace-nowrap">{{ $p }}</th>
                             @endforeach
-                            <th class="px-4 py-3 text-center font-semibold sticky right-0 z-10 bg-[#162d6b] border-l border-white/20">Total</th>
+                            <th class="px-4 py-3 text-center font-semibold sticky right-0 z-10 bg-[#162d6b] border-l border-white/20">Total Count(s)</th>
                         </tr>
                     </thead>
 
